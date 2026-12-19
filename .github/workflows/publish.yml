@@ -89,11 +89,10 @@ jobs:
           python-version: '3.12'
       - if: steps.activation.outputs.enabled == 'true'
         run: pip install -r requirements.txt
-      - name: Ensure video encoder for manual Reel
-        if: steps.activation.outputs.enabled == 'true' && github.event_name == 'push'
+      - name: Ensure video encoder for scheduled and manual Reels
+        if: steps.activation.outputs.enabled == 'true'
         run: |
-          KIND=$(python -c 'import json; print(json.load(open(".github/manual-post.json")).get("item",{}).get("media_type","IMAGE"))')
-          if [ "$KIND" = REELS ] && ! command -v ffmpeg >/dev/null; then
+          if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi

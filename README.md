@@ -1,6 +1,6 @@
 # ASTRA UNIVERSE · Free Instagram Publisher
 
-Twelve automated **image-feed post slots** per day, with an original minimalist
+Twelve automated **image and Reel slots** per day, with an original minimalist
 card template, source-attributed captions, a duplicate-prevention ledger, and
 a free GitHub Actions deployment. There is no paid AI model or social-media
 scheduler dependency. This does not automate likes, follows, DMs or spam.
@@ -121,22 +121,26 @@ Do not upload private content.
    kept online. Scheduled jobs may start late or be dropped by GitHub. Do not
    assume a post has published until the log/history confirms it.
 
+### Content mix
+
+The target for a full day is 3 images and 2 Reels each for AI & Robotics and Space & Astronomy, plus 1 image and 1 Reel for Future Tech. Each scheduled item includes a curated background fact, attribution and topic hashtags. Facts may recur with different headlines. Research preprints are labeled. When fresh feeds fail, only unused same-topic explainers qualify. Exhausted topics skip the slot. Manual publication can override a slot.
+
 ### Daily schedule (India Standard Time)
 
-| Slot | IST | UTC cron |
-|---|---|---|
-| 1 | 00:45 | 15 19 * * * |
-| 2 | 02:45 | 15 21 * * * |
-| 3 | 04:45 | 15 23 * * * |
-| 4 | 06:45 | 15 1 * * * |
-| 5 | 08:45 | 15 3 * * * |
-| 6 | 10:45 | 15 5 * * * |
-| 7 | 12:45 | 15 7 * * * |
-| 8 | 14:45 | 15 9 * * * |
-| 9 | 16:45 | 15 11 * * * |
-| 10 | 18:45 | 15 13 * * * |
-| 11 | 20:45 | 15 15 * * * |
-| 12 | 22:45 | 15 17 * * * |
+| Slot | IST | UTC cron | Subject | Format |
+|---|---|---|---|---|
+| 1 | 00:45 | 15 19 * * * | AI & ROBOTICS | IMAGE |
+| 2 | 02:45 | 15 21 * * * | SPACE & ASTRONOMY | IMAGE |
+| 3 | 04:45 | 15 23 * * * | SPACE & ASTRONOMY | REELS |
+| 4 | 06:45 | 15 1 * * * | AI & ROBOTICS | IMAGE |
+| 5 | 08:45 | 15 3 * * * | AI & ROBOTICS | REELS |
+| 6 | 10:45 | 15 5 * * * | SPACE & ASTRONOMY | IMAGE |
+| 7 | 12:45 | 15 7 * * * | FUTURE TECH | REELS |
+| 8 | 14:45 | 15 9 * * * | AI & ROBOTICS | IMAGE |
+| 9 | 16:45 | 15 11 * * * | SPACE & ASTRONOMY | REELS |
+| 10 | 18:45 | 15 13 * * * | SPACE & ASTRONOMY | IMAGE |
+| 11 | 20:45 | 15 15 * * * | AI & ROBOTICS | REELS |
+| 12 | 22:45 | 15 17 * * * | FUTURE TECH | IMAGE |
 
 Change the workflow cron expressions and the corresponding slot mapping in the
 workflow's case statement together to modify these times. The account is limited

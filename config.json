@@ -4,10 +4,109 @@
   "max_posts_per_day": 12,
   "freshness_days": 21,
   "feeds": [
-    {"name": "OpenAI", "category": "AI", "url": "https://openai.com/news/rss.xml"},
-    {"name": "NASA", "category": "SPACE", "url": "https://www.nasa.gov/news-release/feed/"},
-    {"name": "NASA CNEOS", "category": "SPACE", "url": "https://cneos.jpl.nasa.gov/feed/news.xml"},
-    {"name": "arXiv · AI", "category": "RESEARCH PREPRINT", "url": "https://rss.arxiv.org/rss/cs.AI"},
-    {"name": "arXiv · Robotics", "category": "RESEARCH PREPRINT", "url": "https://rss.arxiv.org/rss/cs.RO"}
+    {
+      "name": "OpenAI",
+      "category": "AI",
+      "url": "https://openai.com/news/rss.xml",
+      "topic": "AI & ROBOTICS"
+    },
+    {
+      "name": "NASA",
+      "category": "SPACE",
+      "url": "https://www.nasa.gov/news-release/feed/",
+      "topic": "SPACE & ASTRONOMY"
+    },
+    {
+      "name": "NASA CNEOS",
+      "category": "SPACE",
+      "url": "https://cneos.jpl.nasa.gov/feed/news.xml",
+      "topic": "SPACE & ASTRONOMY"
+    },
+    {
+      "name": "arXiv · AI",
+      "category": "RESEARCH PREPRINT",
+      "url": "https://rss.arxiv.org/rss/cs.AI",
+      "topic": "AI & ROBOTICS"
+    },
+    {
+      "name": "arXiv · Robotics",
+      "category": "RESEARCH PREPRINT",
+      "url": "https://rss.arxiv.org/rss/cs.RO",
+      "topic": "AI & ROBOTICS"
+    },
+    {
+      "name": "arXiv · Astrophysics",
+      "topic": "SPACE & ASTRONOMY",
+      "category": "RESEARCH PREPRINT",
+      "url": "https://rss.arxiv.org/rss/astro-ph.EP"
+    },
+    {
+      "name": "arXiv · Galaxies",
+      "topic": "SPACE & ASTRONOMY",
+      "category": "RESEARCH PREPRINT",
+      "url": "https://rss.arxiv.org/rss/astro-ph.GA"
+    },
+    {
+      "name": "arXiv · Emerging tech",
+      "topic": "FUTURE TECH",
+      "category": "RESEARCH PREPRINT",
+      "url": "https://rss.arxiv.org/rss/cs.ET"
+    },
+    {
+      "name": "arXiv · Quantum",
+      "topic": "FUTURE TECH",
+      "category": "RESEARCH PREPRINT",
+      "url": "https://rss.arxiv.org/rss/quant-ph"
+    }
+  ],
+  "slots": [
+    {
+      "topic": "AI & ROBOTICS",
+      "media_type": "IMAGE"
+    },
+    {
+      "topic": "SPACE & ASTRONOMY",
+      "media_type": "IMAGE"
+    },
+    {
+      "topic": "SPACE & ASTRONOMY",
+      "media_type": "REELS"
+    },
+    {
+      "topic": "AI & ROBOTICS",
+      "media_type": "IMAGE"
+    },
+    {
+      "topic": "AI & ROBOTICS",
+      "media_type": "REELS"
+    },
+    {
+      "topic": "SPACE & ASTRONOMY",
+      "media_type": "IMAGE"
+    },
+    {
+      "topic": "FUTURE TECH",
+      "media_type": "REELS"
+    },
+    {
+      "topic": "AI & ROBOTICS",
+      "media_type": "IMAGE"
+    },
+    {
+      "topic": "SPACE & ASTRONOMY",
+      "media_type": "REELS"
+    },
+    {
+      "topic": "SPACE & ASTRONOMY",
+      "media_type": "IMAGE"
+    },
+    {
+      "topic": "AI & ROBOTICS",
+      "media_type": "REELS"
+    },
+    {
+      "topic": "FUTURE TECH",
+      "media_type": "IMAGE"
+    }
   ]
 }

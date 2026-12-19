@@ -5,7 +5,8 @@
     "explanation": "Light travels for one year to cover one light-year. Astronomers use this unit when distances are too vast for practical kilometre measurements.",
     "source": "NASA Science",
     "category": "TECH EXPLAINED",
-    "link": "https://science.nasa.gov/exoplanets/what-is-a-light-year/"
+    "link": "https://science.nasa.gov/exoplanets/what-is-a-light-year/",
+    "topic": "SPACE & ASTRONOMY"
   },
   {
     "id": "e674ac1c65f2f1951912de45",
@@ -13,7 +14,8 @@
     "explanation": "An exoplanet is a world beyond our Solar System. Researchers infer their properties from observations such as changes in starlight.",
     "source": "NASA Science",
     "category": "TECH EXPLAINED",
-    "link": "https://science.nasa.gov/exoplanets/facts/"
+    "link": "https://science.nasa.gov/exoplanets/facts/",
+    "topic": "SPACE & ASTRONOMY"
   },
   {
     "id": "84c52359455785e73feee50f",
@@ -21,7 +23,8 @@
     "explanation": "An event horizon is the boundary beyond which light cannot escape to a distant observer. It is not a solid surface.",
     "source": "NASA Science",
     "category": "TECH EXPLAINED",
-    "link": "https://science.nasa.gov/universe/black-holes/"
+    "link": "https://science.nasa.gov/universe/black-holes/",
+    "topic": "SPACE & ASTRONOMY"
   },
   {
     "id": "96fcd7ab2ee581a15ecc7b05",
@@ -29,7 +32,8 @@
     "explanation": "Machine learning uses data to build models that can recognize patterns or make predictions on new inputs. Performance depends on the training data and the task.",
     "source": "IBM Think",
     "category": "TECH EXPLAINED",
-    "link": "https://www.ibm.com/think/topics/machine-learning"
+    "link": "https://www.ibm.com/think/topics/machine-learning",
+    "topic": "AI & ROBOTICS"
   },
   {
     "id": "5d6e540a623ca71089e16b65",
@@ -37,7 +41,8 @@
     "explanation": "Edge computing moves part of the processing near the source of data. A factory device can respond locally rather than sending every measurement to a distant server.",
     "source": "IBM Think",
     "category": "TECH EXPLAINED",
-    "link": "https://www.ibm.com/think/topics/iot-edge-computing"
+    "link": "https://www.ibm.com/think/topics/iot-edge-computing",
+    "topic": "FUTURE TECH"
   },
   {
     "id": "7320b0e3377291efe1cff307",
@@ -45,7 +50,8 @@
     "explanation": "Physical AI combines intelligent algorithms with hardware that can sense and act in real environments. An autonomous mobile robot is one example.",
     "source": "IBM Think",
     "category": "TECH EXPLAINED",
-    "link": "https://www.ibm.com/think/topics/physical-ai"
+    "link": "https://www.ibm.com/think/topics/physical-ai",
+    "topic": "AI & ROBOTICS"
   },
   {
     "id": "3eeec6d68eada498a481db62",
@@ -53,7 +59,8 @@
     "explanation": "Computer vision converts visual input into information a system can use, such as the location of an object or its class.",
     "source": "IBM Think",
     "category": "TECH EXPLAINED",
-    "link": "https://www.ibm.com/think/topics/artificial-intelligence-types_msm_moved"
+    "link": "https://www.ibm.com/think/topics/artificial-intelligence-types_msm_moved",
+    "topic": "AI & ROBOTICS"
   },
   {
     "id": "de5712289770e0df48ef8687",
@@ -61,7 +68,8 @@
     "explanation": "Many robots execute predefined repeatable routines. AI can add perception or adaptation where the application needs it.",
     "source": "IBM Think",
     "category": "TECH EXPLAINED",
-    "link": "https://www.ibm.com/think/topics/artificial-intelligence-business-use-cases"
+    "link": "https://www.ibm.com/think/topics/artificial-intelligence-business-use-cases",
+    "topic": "AI & ROBOTICS"
   },
   {
     "id": "eaf1a592c6ab90c423e55006",
@@ -69,7 +77,8 @@
     "explanation": "Light takes time to travel. When we observe distant stars and galaxies, the radiation reaching us was emitted earlier in their history.",
     "source": "NASA Science",
     "category": "TECH EXPLAINED",
-    "link": "https://science.nasa.gov/exoplanets/what-is-a-light-year/"
+    "link": "https://science.nasa.gov/exoplanets/what-is-a-light-year/",
+    "topic": "SPACE & ASTRONOMY"
   },
   {
     "id": "72918c341c8a7caf57ad7132",
@@ -77,7 +86,8 @@
     "explanation": "A planet can make its host star appear slightly dimmer as it passes in front. Astronomers can study repeated dips in brightness to search for planets.",
     "source": "NASA Science",
     "category": "TECH EXPLAINED",
-    "link": "https://science.nasa.gov/exoplanets/facts/"
+    "link": "https://science.nasa.gov/exoplanets/facts/",
+    "topic": "SPACE & ASTRONOMY"
   },
   {
     "id": "0a1cf82d76c59392f52017bc",
@@ -85,7 +95,8 @@
     "explanation": "Machine learning output can be wrong, especially on inputs unlike the model's training data. A useful model still needs testing and monitoring.",
     "source": "IBM Think",
     "category": "TECH EXPLAINED",
-    "link": "https://www.ibm.com/think/topics/machine-learning"
+    "link": "https://www.ibm.com/think/topics/machine-learning",
+    "topic": "AI & ROBOTICS"
   },
   {
     "id": "127b031d5da925936f6c05e9",
@@ -93,7 +104,8 @@
     "explanation": "Processing sensor readings locally can reduce the wait for a network round trip. Cloud services can still be used for long-term storage and analysis.",
     "source": "IBM Think",
     "category": "TECH EXPLAINED",
-    "link": "https://www.ibm.com/think/topics/iot-edge-computing"
+    "link": "https://www.ibm.com/think/topics/iot-edge-computing",
+    "topic": "FUTURE TECH"
   },
   {
     "id": "d82d627108ebcf3a07b44f0e",
@@ -101,7 +113,8 @@
     "explanation": "Collaborative robotic systems are designed for certain forms of shared work with people. Actual safety still depends on the application and engineering safeguards.",
     "source": "IBM Think",
     "category": "TECH EXPLAINED",
-    "link": "https://www.ibm.com/think/topics/artificial-intelligence-business-use-cases"
+    "link": "https://www.ibm.com/think/topics/artificial-intelligence-business-use-cases",
+    "topic": "AI & ROBOTICS"
   },
   {
     "id": "309ab12d1c201055867dcdc9",
@@ -109,7 +122,8 @@
     "explanation": "Studying planets beyond our Solar System helps scientists understand the range of worlds that can form and how planetary systems evolve.",
     "source": "NASA Science",
     "category": "TECH EXPLAINED",
-    "link": "https://science.nasa.gov/exoplanets/big-questions/"
+    "link": "https://science.nasa.gov/exoplanets/big-questions/",
+    "topic": "SPACE & ASTRONOMY"
   },
   {
     "id": "868e14b2ce99fc0918d7e6e1",
@@ -117,6 +131,34 @@
     "explanation": "Classification assigns an input to a category, while regression predicts a numerical value. Both are common machine-learning tasks.",
     "source": "IBM Think",
     "category": "TECH EXPLAINED",
-    "link": "https://www.ibm.com/think/topics/machine-learning"
+    "link": "https://www.ibm.com/think/topics/machine-learning",
+    "topic": "AI & ROBOTICS"
+  },
+  {
+    "title": "How a digital twin tracks a machine",
+    "id": "148e23a4f07cc2f084294170",
+    "source": "IBM Think",
+    "link": "https://www.ibm.com/think/topics/digital-twin",
+    "explanation": "A digital twin uses data from a physical system to update its virtual model. Engineers can use it to explore changes before trying them on the machine.",
+    "category": "TECH EXPLAINED",
+    "topic": "FUTURE TECH"
+  },
+  {
+    "title": "What makes a qubit different?",
+    "id": "ac9dadaeb3df694833457b2b",
+    "source": "IBM Think",
+    "link": "https://www.ibm.com/think/topics/quantum-computing",
+    "explanation": "A qubit can be prepared in a superposition of the two basis states. Measuring it in that basis gives a single outcome, zero or one.",
+    "category": "TECH EXPLAINED",
+    "topic": "FUTURE TECH"
+  },
+  {
+    "title": "Why fusion experiments use magnets",
+    "id": "0c164bb382c8e00d97663123",
+    "source": "US Department of Energy",
+    "link": "https://www.energy.gov/science/doe-explainsfusion-energy-science",
+    "explanation": "Hot plasma contains charged particles. Magnetic fields can guide their motion and help confine plasma in a fusion experiment.",
+    "category": "TECH EXPLAINED",
+    "topic": "FUTURE TECH"
   }
 ]

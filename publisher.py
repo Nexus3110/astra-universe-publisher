@@ -70,18 +70,20 @@ def node_text(node, *names):
 def parse_feed(xml, source, now, freshness):
     root = ET.fromstring(xml)
     found = []
+    channel = kid(root, "channel")
+    issued = parse_date(node_text(channel, "lastBuildDate","pubDate")) if channel is not None else None
     for entry in root.iter():
         if entry.tag.rsplit("}", 1)[-1] not in ("item", "entry"):
             continue
         title = node_text(entry, "title")
         link_elem = kid(entry, "link")
         link = clean(link_elem.attrib.get("href") or link_elem.text) if link_elem is not None else ""
-        date = parse_date(node_text(entry, "pubDate", "published", "updated", "date"))
+        date = parse_date(node_text(entry, "pubDate", "published", "updated", "date")) or issued
         if not date or date < now - timedelta(days=freshness) or date > now + timedelta(days=1):
             continue
         if not title or len(title) > 240 or urllib.parse.urlsplit(link).scheme != "https":
             continue
-        found.append({"id": key_for(title), "title": title, "source": source["name"], "category": source["category"], "link": link, "date": date.date().isoformat()})
+        found.append({"topic":source.get("topic",source["category"]), "id": key_for(title), "title": title, "source": source["name"], "category": source["category"], "link": link, "date": date.date().isoformat()})
     return found
 
 def fetch_items(config):
@@ -105,16 +107,33 @@ def evergreen():
     return read_json(ROOT / "evergreen.json")
 
 def choose(items, history, day, slot):
+    plan = read_json(CONFIG)["slots"][int(slot)-1]
+    topic = plan["topic"]
     seen = {r["item"]["id"] for r in history.values() if "item" in r}
-    existing_sources = {r["item"]["source"] for k,r in history.items() if k.startswith(day + ":") and "item" in r}
-    remaining = [x for x in items if x["id"] not in seen]
-    # Use a different editorial lane for each scheduled slot when possible.
-    preferred = ("AI", "SPACE", "RESEARCH PREPRINT")[(int(slot)-1) % 3]
+    today = [r["item"] for k,r in history.items() if k.startswith(day+":") and "item" in r]
+    facts = [x for x in evergreen() if x["topic"] == topic]
+    used = {x.get("fact_id", x["id"]) for x in today}
+    fresh = [x for x in facts if x["id"] not in seen and x["id"] not in used]
+    news = [x for x in items if x.get("topic")==topic and x["id"] not in seen and x.get("date")]
     def rank(x):
-        return (x["source"] not in existing_sources, x["category"] == preferred, x.get("date",""))
-    if remaining:
-        return max(remaining, key=rank)
-    return next((x for x in evergreen() if x["id"] not in seen), None)
+        return (x["source"] not in {y["source"] for y in today}, x["date"])
+    # Select background by subject and shared keywords. Keep its source separate.
+    if news and not (slot in ("3","5","7") and fresh):
+        item = max(news, key=rank)
+        def terms(title):
+            return {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", title.lower())} - {"with","from","that","this","what","using","into","their","through"}
+        def score(x):
+            return (len(terms(item["title"]) & terms(x["title"]+" "+x["explanation"])),
+                    x["id"] not in used, key_for(x["id"]+item["id"]))
+        fact = max(facts,key=score)
+        return dict(item, **plan, explanation=fact["explanation"], fact_id=fact["id"],
+                    fact_source=fact["source"],fact_link=fact["link"])
+    if fresh:
+        return dict(fresh[0], **plan)
+    return None
+
+def label(item):
+    return "PREPRINT" if item["category"]=="RESEARCH PREPRINT" else ("NEWS" if item.get("date") else "EXPLAINER")
 
 def font(size, bold=False):
     candidates = [
@@ -187,22 +206,25 @@ def render(item, path, brand="ASTRA UNIVERSE"):
     d.ellipse((864, 66, 1000, 124), outline=accent, width=3)
     d.polygon([(922,48),(906,101),(937,101)], fill="#FFFFFF")
     d.line((76, 153, 1004, 153), fill="#303640", width=2)
-    d.text((76, 225), item["category"], font=font(34, True), fill=accent)
+    d.text((76, 225), item.get("topic",item["category"])+"  /  "+label(item), font=font(30, True), fill=accent)
     selected = None
     for size in range(94, 29, -2):
         f = font(size, True)
         lines = wrap_text(d, item["title"], f, 928)
         spacing = int(size*1.30)
-        if len(lines)*spacing <= 670:
+        if len(lines)*spacing <= 390:
             selected = (f, lines, spacing)
             break
     if selected is None:
         raise ValueError("Headline does not fit")
     f, lines, spacing = selected
-    y = 310 + max(0, (595-len(lines)*spacing)//2)
+    y = 300 + max(0, (390-len(lines)*spacing)//2)
     for line in lines:
         d.text((76, y), line, font=f, fill="#F7F8FA")
         y += spacing
+    d.text((76,720),"BACKGROUND FACT  /  "+item.get("fact_source",item["source"]),font=font(26,True),fill=accent)
+    for i,line in enumerate(wrap_text(d,item["explanation"],font(35),928)):
+        d.text((76,772+44*i),line,font=font(35),fill="#E1E6EF")
     d.line((76, 1062, 1004, 1062), fill="#303640", width=2)
     source = "SOURCE  /  " + item["source"]
     d.text((76, 1100), source, font=font(30, True), fill=accent)
@@ -215,14 +237,19 @@ def render(item, path, brand="ASTRA UNIVERSE"):
 def caption(item):
     if item.get('custom_caption'):
         return item['custom_caption'][:2100]
-    if item.get("explanation"):
-        body = item["explanation"]
-    else:
-        body = f"From {item['source']} ({item['date']}): {item['title']}"
-        if item["category"] == "RESEARCH PREPRINT":
-            body += "\n\nResearch preprint: findings may not have completed peer review."
-        body += "\n\nRead the original source for details and context."
-    return (body + "\n\nSource: " + item["link"] + "\n\nFollow ASTRA UNIVERSE for AI, science and future technology.\n#AstraUniverse #Technology #Science #FutureTech")[:2100]
+    tags = {"AI & ROBOTICS":"#AI #Robotics #MachineLearning",
+            "SPACE & ASTRONOMY":"#Space #Astronomy #SpaceScience",
+            "FUTURE TECH":"#FutureTech #Engineering #Innovation"}
+    topic = item.get("topic",item["category"])
+    parts = [item["title"]]
+    if label(item)=="PREPRINT":
+        parts.append("Research preprint. Findings may still be awaiting peer review.")
+    parts.append("Background fact: "+item["explanation"])
+    parts.append("Source: "+item["source"]+" "+item.get("date","")+" "+item["link"])
+    if item.get("fact_link"):
+        parts.append("Fact source: "+item["fact_source"]+" "+item["fact_link"])
+    parts.append("Follow @astraa.universe for more.\n#AstraUniverse "+tags.get(topic,"#Technology"))
+    return "\n\n".join(parts)[:2100]
 
 def make_preview(config):
     out = PREVIEW
@@ -262,14 +289,20 @@ def prepare(config, slot, manual=False):
             print("Manual announcement already processed; skipping.")
             return None
     else:
-        item = choose(fetch_items(config), history, day, slot)
+        topic = config["slots"][int(slot)-1]["topic"]
+        feeds = [x for x in config["feeds"] if x["topic"]==topic]
+        item = choose(fetch_items(dict(config,feeds=feeds)), history, day, slot)
     if not item:
         print("No unique suitable content; skipping rather than fabricate or repeat.")
         return None
-    if manual and item.get("media_type") == "REELS":
+    if item.get("media_type") == "REELS":
         from project_reel import render_reel
         filename = f"{day}-{slot}-{item['id']}.mp4"
-        render_reel(PUBLIC/filename)
+        if manual:
+            render_reel(PUBLIC/filename)
+        else:
+            from topic_reel import make_reel
+            make_reel(item, PUBLIC/filename)
     else:
         filename = f"{day}-{slot}-{item['id']}.jpg"
         render(item, PUBLIC/filename, config["brand"])
