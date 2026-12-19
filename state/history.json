@@ -59,5 +59,24 @@
     "caption": "Light travels for one year to cover one light-year. Astronomers use this unit when distances are too vast for practical kilometre measurements.\n\nSource: https://science.nasa.gov/exoplanets/what-is-a-light-year/\n\nFollow ASTRA UNIVERSE for AI, science and future technology.\n#AstraUniverse #Technology #Science #FutureTech",
     "container_id": "17922591021559498",
     "media_id": "17931442998438537"
+  },
+  "2026-12-19:11": {
+    "status": "reserved",
+    "item": {
+      "topic": "AI & ROBOTICS",
+      "id": "74b32089a32471ab7e16347d",
+      "title": "How we built Intelligent UI in ChatGPT",
+      "source": "OpenAI",
+      "category": "AI",
+      "link": "https://openai.com/index/how-we-built-intelligent-ui",
+      "date": "2026-12-18",
+      "media_type": "REELS",
+      "explanation": "Physical AI combines intelligent algorithms with hardware that can sense and act in real environments. An autonomous mobile robot is one example.",
+      "fact_id": "7320b0e3377291efe1cff307",
+      "fact_source": "IBM Think",
+      "fact_link": "https://www.ibm.com/think/topics/physical-ai"
+    },
+    "file": "public/2026-12-19-11-74b32089a32471ab7e16347d.mp4",
+    "caption": "How we built Intelligent UI in ChatGPT\n\nBackground fact: Physical AI combines intelligent algorithms with hardware that can sense and act in real environments. An autonomous mobile robot is one example.\n\nSource: OpenAI 2026-12-18 https://openai.com/index/how-we-built-intelligent-ui\n\nFact source: IBM Think https://www.ibm.com/think/topics/physical-ai\n\nFollow @astraa.universe for more.\n#AstraUniverse #AI #Robotics #MachineLearning"
   }
 }
