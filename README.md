@@ -95,7 +95,8 @@ Do not upload private content.
    - `META_API_VERSION`: a supported version shown in Meta developer
      documentation; code defaults to `v27.0`, adjust if your app requires another
    - `META_LOGIN_MODE`: `unified` (default), `facebook` or `instagram` for the matching legacy login
-   - `PUBLISH_ENABLED`: `false` until ready
+   - `PUBLISH_ENABLED`: optional override; set to `false` to pause immediately.
+     If unset, the checked-in `.github/publisher-enabled` switch controls activation.
 4. Ensure GitHub Actions is enabled and its repository workflow permissions
    permit the workflow to write its publication state and generated images.
    Do not protect the default branch against bot commits without adjusting the
@@ -105,10 +106,13 @@ Do not upload private content.
    without posting. Then in **Actions → Astra Universe Publisher → Run workflow**, leave **live**
    unchecked. Download the preview artifact after success and inspect five
    sample posts.
-6. When satisfied, set the repository variable `PUBLISH_ENABLED=true`, and run
-   the workflow with **live** checked and slot 1 to test a single real post.
-   Verify the post is visible on ASTRA UNIVERSE and the workflow history
-   records a media ID. You can turn `PUBLISH_ENABLED` back to false at any time.
+6. When satisfied, activate using the repository switch `.github/publisher-enabled`
+   (write `true` and push to main to test slot 1), or set the optional variable
+   `PUBLISH_ENABLED=true` and run with **live** checked and slot 1. The current
+   deployed Astra Universe repository was activated by the repository switch.
+   Verify the post is visible and the history records a media ID. Pause via
+   `PUBLISH_ENABLED=false`, editing the switch to `false`, or disabling the
+   publishing workflow in Actions. An explicit variable overrides the file.
 7. The five daily cron schedules then run automatically, with no phone or PC
    kept online. Scheduled jobs may start late or be dropped by GitHub. Do not
    assume a post has published until the log/history confirms it.

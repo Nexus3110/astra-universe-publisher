@@ -1,5 +1,8 @@
 name: Astra Universe Publisher
 on:
+  push:
+    branches: [main]
+    paths: ['.github/publisher-enabled']
   schedule:
     # 07:45, 10:45, 13:45, 16:45, 19:45 India time (UTC+5:30).
     - cron: '15 2 * * *'
@@ -46,9 +49,8 @@ jobs:
 
   publish:
     if: >-
-      vars.PUBLISH_ENABLED == 'true' &&
       github.ref_name == github.event.repository.default_branch &&
-      (github.event_name == 'schedule' || inputs.live)
+      (github.event_name == 'schedule' || github.event_name == 'push' || inputs.live)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -57,15 +59,39 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
+      - name: Check publishing switch
+        id: activation
+        env:
+          OVERRIDE: ${{ vars.PUBLISH_ENABLED }}
+        run: |
+          ENABLED=false
+          if [ "$OVERRIDE" = true ] || { [ -z "$OVERRIDE" ] && [ "$(cat .github/publisher-enabled 2>/dev/null)" = true ]; }; then
+            ENABLED=true
+          fi
+          echo "enabled=$ENABLED" >> "$GITHUB_OUTPUT"
+          if [ "$ENABLED" != true ]; then echo "Automatic publishing paused."; fi
       - uses: actions/setup-python@v5
+        if: steps.activation.outputs.enabled == 'true'
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
+      - if: steps.activation.outputs.enabled == 'true'
+        run: pip install -r requirements.txt
+      - name: Verify Instagram connection before reserving a slot
+        if: steps.activation.outputs.enabled == 'true'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_EXPECTED_USERNAME: ${{ vars.IG_EXPECTED_USERNAME }}
+          META_API_VERSION: ${{ vars.META_API_VERSION }}
+          META_LOGIN_MODE: ${{ vars.META_LOGIN_MODE }}
+        run: python publisher.py check
       - name: Identify slot
+        if: steps.activation.outputs.enabled == 'true'
         id: slot
         env:
           SCHEDULE: ${{ github.event.schedule }}
           MANUAL_SLOT: ${{ inputs.slot }}
+          EVENT: ${{ github.event_name }}
         run: |
           case "$SCHEDULE" in
             '15 2 * * *') SLOT=1 ;;
@@ -73,12 +99,13 @@ jobs:
             '15 8 * * *') SLOT=3 ;;
             '15 11 * * *') SLOT=4 ;;
             '15 14 * * *') SLOT=5 ;;
-            '') SLOT="$MANUAL_SLOT" ;;
+            '') if [ "$EVENT" = push ]; then SLOT=1; else SLOT="$MANUAL_SLOT"; fi ;;
             *) exit 1 ;;
           esac
           case "$SLOT" in 1|2|3|4|5) ;; *) exit 1 ;; esac
           echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
       - name: Reserve unique content and create image
+        if: steps.activation.outputs.enabled == 'true'
         id: reserve
         env:
           SLOT: ${{ steps.slot.outputs.slot }}
@@ -101,7 +128,7 @@ jobs:
           IG_EXPECTED_USERNAME: ${{ vars.IG_EXPECTED_USERNAME }}
           META_API_VERSION: ${{ vars.META_API_VERSION }}
           META_LOGIN_MODE: ${{ vars.META_LOGIN_MODE }}
-          PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED }}
+          PUBLISH_ENABLED: ${{ steps.activation.outputs.enabled }}
           RUN_KEY: ${{ steps.reserve.outputs.key }}
           COMMIT_SHA: ${{ steps.commit.outputs.sha }}
         run: python publisher.py publish --key "$RUN_KEY" --repo "$GITHUB_REPOSITORY" --sha "$COMMIT_SHA"
