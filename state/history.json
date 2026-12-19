@@ -44,5 +44,18 @@
     "caption": "From idea to working automation in approximately 2 hours. 🚀\n\nMeet AutoAstraa — built for Astra Universe by Abhay Parmar with GPT Astra. We connected a professional Instagram account to the Meta API, built a Python content pipeline with Pillow for original graphics, and deployed it using GitHub Actions.\n\n⚡ 12 posts per day scheduled, every 2 hours\n✅ Two live posts verified during setup\n🛡️ Duplicate checks and an owner-controlled emergency stop\n💡 Absolutely at zero cost in additional automation expenses at launch (existing ChatGPT plan excluded).\n\nThis Reel is an original 30-second recap, generated using code and published through the official Instagram API. Follow @astraa.universe for AI, robotics, space and future tech.\n\n#AutoAstraa #AstraUniverse #Automation #Python #GitHubActions #MetaAPI #ArtificialIntelligence #FutureTech #TechInnovation",
     "container_id": "17922580521559498",
     "media_id": "18090601580544990"
+  },
+  "2026-12-19:10": {
+    "status": "reserved",
+    "item": {
+      "id": "ded804fe1bb476c1b9e33efa",
+      "title": "A light-year measures distance, not time",
+      "explanation": "Light travels for one year to cover one light-year. Astronomers use this unit when distances are too vast for practical kilometre measurements.",
+      "source": "NASA Science",
+      "category": "TECH EXPLAINED",
+      "link": "https://science.nasa.gov/exoplanets/what-is-a-light-year/"
+    },
+    "file": "public/2026-12-19-10-ded804fe1bb476c1b9e33efa.jpg",
+    "caption": "Light travels for one year to cover one light-year. Astronomers use this unit when distances are too vast for practical kilometre measurements.\n\nSource: https://science.nasa.gov/exoplanets/what-is-a-light-year/\n\nFollow ASTRA UNIVERSE for AI, science and future technology.\n#AstraUniverse #Technology #Science #FutureTech"
   }
 }
