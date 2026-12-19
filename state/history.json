@@ -136,5 +136,32 @@
     "caption": "AI that learns from labeled examples\n\nWhat it is — Supervised learning trains a model on inputs paired with known answers. The model learns a relationship it can use to make predictions on new examples.\n\nHow it works — During training, the algorithm compares its output with the known answer, then adjusts its parameters to reduce prediction error. A separate test set measures how well the model generalizes beyond training data.\n\nWhy it matters — It enables automated recognition and prediction, but good results depend on representative data and evaluation under realistic conditions.\n\nExample — A vision system can learn to distinguish acceptable products from defective ones using labeled images from a production line.\n\nKey fact — Classification predicts categories; regression predicts numerical values. Both can use supervised learning.\n\nSource: IBM\nhttps://www.ibm.com/think/topics/supervised-learning\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #AI #Robotics #MachineLearning",
     "container_id": "17922639924559498",
     "media_id": "17918888271480243"
+  },
+  "2026-12-20:2": {
+    "status": "reserved",
+    "item": {
+      "topic": "SPACE & ASTRONOMY",
+      "title": "How Hubble uses exploding stars to measure cosmic expansion",
+      "source": "NASA Science",
+      "link": "https://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/",
+      "what": "On December 16, NASA released a Hubble image of supernova 2023ONO in galaxy ESO 480-G11. It is part of a program refining measurements of cosmic expansion.",
+      "how": "Type Ia supernovae have calibrated intrinsic brightness. Comparing this with how faint they appear gives a distance estimate. Observing in several wavelength bands helps astronomers correct for dust that would otherwise dim the light.",
+      "why": "More reliable distances improve estimates of the Hubble constant, an important measure of how fast the universe is expanding.",
+      "example": "Hubble revisited the same galaxy once the explosion had faded. The later image helps isolate the light of the former supernova from its host galaxy.",
+      "fact": "The program is observing 100 supernovae across ultraviolet, visible and infrared wavelengths.",
+      "screen": [
+        "A new Hubble image shows supernova 2023ONO.",
+        "Known intrinsic brightness and observed brightness reveal distance.",
+        "Dust corrections improve estimates of cosmic expansion.",
+        "Hubble is studying 100 supernovae across multiple wavelengths."
+      ],
+      "category": "NEWS",
+      "date": "2026-12-16",
+      "explanation": "On December 16, NASA released a Hubble image of supernova 2023ONO in galaxy ESO 480-G11. It is part of a program refining measurements of cosmic expansion.",
+      "media_type": "IMAGE",
+      "id": "9a3eb062f009f4b94f98f1d9"
+    },
+    "file": "public/2026-12-20-2-9a3eb062f009f4b94f98f1d9.jpg",
+    "caption": "How Hubble uses exploding stars to measure cosmic expansion\n\nSource publication date: 2026-12-16\n\nWhat it is — On December 16, NASA released a Hubble image of supernova 2023ONO in galaxy ESO 480-G11. It is part of a program refining measurements of cosmic expansion.\n\nHow it works — Type Ia supernovae have calibrated intrinsic brightness. Comparing this with how faint they appear gives a distance estimate. Observing in several wavelength bands helps astronomers correct for dust that would otherwise dim the light.\n\nWhy it matters — More reliable distances improve estimates of the Hubble constant, an important measure of how fast the universe is expanding.\n\nExample — Hubble revisited the same galaxy once the explosion had faded. The later image helps isolate the light of the former supernova from its host galaxy.\n\nKey fact — The program is observing 100 supernovae across ultraviolet, visible and infrared wavelengths.\n\nSource: NASA Science\nhttps://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #Space #Astronomy #SpaceScience"
   }
 }
