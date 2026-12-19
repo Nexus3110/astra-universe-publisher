@@ -82,14 +82,38 @@ class Tests(unittest.TestCase):
             self.assertEqual(counts[topic,"IMAGE"],n)
             self.assertEqual(counts[topic,"REELS"],min(2,n))
 
-    def test_feed_fact_and_topic(self):
-        example=dict(p.evergreen()[3],date="2026-12-19",category="RESEARCH PREPRINT")
-        item=p.choose([example],{},"today","1")
-        self.assertIn("peer review",p.caption(item))
-        self.assertIn(item["fact_link"],p.caption(item))
-        self.assertEqual(p.choose([example],{},"today","2")["topic"],"SPACE & ASTRONOMY")
+    def test_reject_headline_only_and_unrelated_facts(self):
+        example={"topic":"AI & ROBOTICS","title":"Unexplained headline","category":"NEWS","source":"Example","link":"https://example.org/a","date":"2026-12-20"}
+        with patch.object(p,"load_plan",return_value={"1":example}):
+            item=p.choose([example],{},"2026-12-20","1")
+            self.assertNotEqual(item["title"],example["title"])
+            self.assertIn("How it works",p.caption(item))
+            self.assertIn("Key fact",p.caption(item))
         hist={str(i):{"item":v} for i,v in enumerate(p.evergreen())}
-        self.assertIsNone(p.choose([example],hist,"today","2"))
+        with patch.object(p,"load_plan",return_value={}):
+            self.assertIsNone(p.choose([example],hist,"2026-12-20","1"))
+
+    def test_verified_daily_brief_and_formats(self):
+        from editorial import valid_brief, load_plan
+        from topic_reel import chapter
+        plan=load_plan("2026-12-20")
+        config=p.read_json(p.CONFIG)
+        hist={}
+        with tempfile.TemporaryDirectory() as temp:
+            for i in range(1,13):
+                slot=str(i)
+                item=p.choose([],hist,"2026-12-20",slot)
+                self.assertEqual(item["title"],plan[slot]["title"])
+                self.assertTrue(valid_brief(item,config["slots"][i-1]["topic"],"2026-12-20"))
+                self.assertLessEqual(len(p.caption(item)),2100)
+                self.assertIn("Example",p.caption(item))
+                hist["2026-12-20:"+slot]={"item":item}
+                if item["media_type"]=="IMAGE":
+                    p.render(item,Path(temp)/f"{i}.jpg")
+                else:
+                    for scene in range(6):
+                        self.assertEqual(chapter(item,scene).size,(720,1280))
+        self.assertFalse(valid_brief(dict(plan["2"],date="2025-12-01"),plan["2"]["topic"],"2026-12-20"))
 
     def test_schedule_matches_config(self):
         from scheduler import SLOTS, due_slot

@@ -15,11 +15,7 @@ See [STOP AUTOASTRA](EMERGENCY_STOP.md). Set `.github/emergency-stop` to `true` 
 - Publishing is **disabled by default**. No real Instagram account was connected
   or tested during development. Meta's approval, token and account permissions
   are required before a live test.
-- The news engine reads RSS titles and links; it does not paraphrase articles with
-  a paid AI API. Research preprints are labelled. When no fresh unused headline
-  is available, it uses one of 15 original educational cards, then skips rather
-  than repeats or invents news. New feed items have not been tested in the
-  development environment; feeds can fail, change or be inaccessible.
+- The editorial engine now requires researched, original briefs containing a definition or news context, mechanism, significance, practical example and relevant fact, with source attribution. Date-specific briefs live in `editorial/YYYY-MM-DD.json`. The publisher uses an unused, detailed, source-attributed fallback lesson if a brief is missing or invalid. It skips instead of publishing an unexplained headline or an unrelated background fact. The fallback library is finite; maintain a fresh daily editorial queue. There is no paid model API in the GitHub publisher.
 - The five generated JPEGs and captions in `preview/` are a **dry run**. Open
   `preview/index.html` on a computer to see them. They are not posted.
 
@@ -123,7 +119,7 @@ Do not upload private content.
 
 ### Content mix
 
-The target for a full day is 3 images and 2 Reels each for AI & Robotics and Space & Astronomy, plus 1 image and 1 Reel for Future Tech. Each scheduled item includes a curated background fact, attribution and topic hashtags. Facts may recur with different headlines. Research preprints are labeled. When fresh feeds fail, only unused same-topic explainers qualify. Exhausted topics skip the slot. Manual publication can override a slot.
+The target for a full day is 3 images and 2 Reels each for AI & Robotics and Space & Astronomy, plus 1 image and 1 Reel for Future Tech. Each image shows four useful points (what, how, why, fact); 48-second Reels have six readable scenes, including a practical example. The caption provides a substantially fuller explanation and example, with the original source URL. Fresh news, discoveries and research require a real source date within 21 days; preprints are labelled. The daily research task can create future dated JSON plans, but does not trigger publishing. The GitHub publisher stays separate and falls back to the finite verified explainer library if the research task is unavailable. See editorial.py for the brief constraints. Never invent a claim or fill a slot with a headline-only RSS result.
 
 ### Daily schedule (India Standard Time)
 

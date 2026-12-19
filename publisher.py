@@ -27,6 +27,7 @@ PUBLIC = ROOT / "public"
 PREVIEW = ROOT / "preview"
 GRAPH_HOSTS = {"unified": "https://graph.facebook.com", "facebook": "https://graph.facebook.com", "instagram": "https://graph.instagram.com"}
 from scheduler import SLOTS, due_slot
+from editorial import valid_brief, load_plan, fallback_briefs
 
 def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -103,36 +104,24 @@ def fetch_items(config):
     return sorted(items, key=lambda x:x["date"], reverse=True)
 
 def evergreen():
-    return read_json(ROOT / "evergreen.json")
+    return [dict(item, id=key_for(item["title"]), explanation=item["what"]) for item in fallback_briefs()]
 
 def choose(items, history, day, slot):
     plan = read_json(CONFIG)["slots"][int(slot)-1]
     topic = plan["topic"]
     seen = {r["item"]["id"] for r in history.values() if "item" in r}
-    today = [r["item"] for k,r in history.items() if k.startswith(day+":") and "item" in r]
-    facts = [x for x in evergreen() if x["topic"] == topic]
-    used = {x.get("fact_id", x["id"]) for x in today}
-    fresh = [x for x in facts if x["id"] not in seen and x["id"] not in used]
-    news = [x for x in items if x.get("topic")==topic and x["id"] not in seen and x.get("date")]
-    def rank(x):
-        return (x["source"] not in {y["source"] for y in today}, x["date"])
-    # Select background by subject and shared keywords. Keep its source separate.
-    if news and not (slot in ("3","5","7") and fresh):
-        item = max(news, key=rank)
-        def terms(title):
-            return {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", title.lower())} - {"with","from","that","this","what","using","into","their","through"}
-        def score(x):
-            return (len(terms(item["title"]) & terms(x["title"]+" "+x["explanation"])),
-                    x["id"] not in used, key_for(x["id"]+item["id"]))
-        fact = max(facts,key=score)
-        return dict(item, **plan, explanation=fact["explanation"], fact_id=fact["id"],
-                    fact_source=fact["source"],fact_link=fact["link"])
-    if fresh:
-        return dict(fresh[0], **plan)
+    seen |= {key_for(r["item"]["title"]) for r in history.values() if "item" in r and r["item"].get("title")}
+    brief = load_plan(day).get(slot)
+    if valid_brief(brief, topic, day) and key_for(brief["title"]) not in seen:
+        return dict(brief, **plan, id=key_for(brief["title"]), explanation=brief["what"])
+    for item in evergreen():
+        if valid_brief(item, topic, day) and item["id"] not in seen:
+            return dict(item, **plan)
+    # Headline-only RSS items cannot meet the editorial standard.
     return None
 
 def label(item):
-    return "PREPRINT" if item["category"]=="RESEARCH PREPRINT" else ("NEWS" if item.get("date") else "EXPLAINER")
+    return {"RESEARCH PREPRINT":"PREPRINT","RESEARCH":"RESEARCH","DISCOVERY":"DISCOVERY","FACT":"FACT","NEWS":"NEWS"}.get(item["category"],"EXPLAINER")
 
 def font(size, bold=False):
     candidates = [
@@ -193,62 +182,64 @@ def render_announcement(item, path, brand):
     img.save(path,"JPEG",quality=91,optimize=True)
     return path
 
+def fit_text(draw, text, bounds, start, floor, fill, bold=False):
+    x, y, width, height = bounds
+    for size in range(start, floor-1, -1):
+        f = font(size, bold)
+        lines = wrap_text(draw, text, f, width)
+        leading = int(size*1.24)
+        if len(lines)*leading <= height:
+            for i,line in enumerate(lines):
+                draw.text((x,y+i*leading),line,font=f,fill=fill)
+            return
+    raise ValueError("Editorial text exceeds the designed layout")
+
 def render(item, path, brand="ASTRA UNIVERSE"):
     if item.get("category") == "AUTOMATION" and item.get("custom_caption"):
         return render_announcement(item,path,brand)
     path.parent.mkdir(parents=True, exist_ok=True)
-    img = Image.new("RGB", (1080, 1350), "#0B0D12")
+    img = Image.new("RGB", (1080, 1350), "#0B1020")
     d = ImageDraw.Draw(img)
-    accent = {"AI":"#88ABFF","SPACE":"#B7E2F6","RESEARCH PREPRINT":"#A9B6FF","TECH EXPLAINED":"#C7C6DF"}.get(item["category"], "#A7B5D6")
-    d.text((76, 68), brand, font=font(30, True), fill="#FFFFFF")
-    # Minimal orbit motif inspired by the Astra brand.
-    d.ellipse((864, 66, 1000, 124), outline=accent, width=3)
-    d.polygon([(922,48),(906,101),(937,101)], fill="#FFFFFF")
-    d.line((76, 153, 1004, 153), fill="#303640", width=2)
-    d.text((76, 225), item.get("topic",item["category"])+"  /  "+label(item), font=font(30, True), fill=accent)
-    selected = None
-    for size in range(94, 29, -2):
-        f = font(size, True)
-        lines = wrap_text(d, item["title"], f, 928)
-        spacing = int(size*1.30)
-        if len(lines)*spacing <= 390:
-            selected = (f, lines, spacing)
-            break
-    if selected is None:
-        raise ValueError("Headline does not fit")
-    f, lines, spacing = selected
-    y = 300 + max(0, (390-len(lines)*spacing)//2)
-    for line in lines:
-        d.text((76, y), line, font=f, fill="#F7F8FA")
-        y += spacing
-    d.text((76,720),"BACKGROUND FACT  /  "+item.get("fact_source",item["source"]),font=font(26,True),fill=accent)
-    for i,line in enumerate(wrap_text(d,item["explanation"],font(35),928)):
-        d.text((76,772+44*i),line,font=font(35),fill="#E1E6EF")
-    d.line((76, 1062, 1004, 1062), fill="#303640", width=2)
-    source = "SOURCE  /  " + item["source"]
-    d.text((76, 1100), source, font=font(30, True), fill=accent)
-    subtitle = item.get("date") or "EVERGREEN EXPLAINER"
-    d.text((76, 1153), subtitle, font=font(28), fill="#B6BAC5")
-    d.text((76, 1257), "THE FUTURE, DECODED.", font=font(24), fill="#F7F8FA")
-    img.save(path, "JPEG", quality=89, optimize=True)
+    accent = {"AI & ROBOTICS":"#81B9FF","SPACE & ASTRONOMY":"#B4D9FF","FUTURE TECH":"#73E4CC"}.get(item["topic"], "#A7B5D6")
+    d.text((64,58),brand,font=font(29,True),fill="#F5F8FF")
+    d.text((1016,62),label(item),font=font(24,True),fill=accent,anchor="ra")
+    d.line((64,111,1016,111),fill="#344158",width=2)
+    d.text((64,139),item["topic"],font=font(27,True),fill=accent)
+    fit_text(d,item["title"],(64,193,952,228),72,38,"#F5F8FF",True)
+    labels = ("WHAT IT IS", "HOW IT WORKS", "WHY IT MATTERS", "KEY FACT")
+    for i,(heading,point) in enumerate(zip(labels,item["screen"])):
+        y=443+i*181
+        d.rounded_rectangle((64,y,1016,y+162),radius=17,fill="#172237",outline="#304259",width=2)
+        d.text((87,y+18),heading,font=font(24,True),fill=accent)
+        fit_text(d,point,(87,y+57,901,95),37,25,"#F1F5FA")
+    d.line((64,1188,1016,1188),fill="#344158",width=2)
+    source = item["source"] + (" / " + item["date"] if item.get("date") else "")
+    fit_text(d,source,(64,1210,952,40),27,20,accent,True)
+    d.text((64,1270),"Full explanation and source in caption.",font=font(25),fill="#A7B5D6")
+    d.text((1016,1314),"@astraa.universe",font=font(22,True),fill="#F5F8FF",anchor="ra")
+    img.save(path,"JPEG",quality=92,optimize=True)
     return path
 
 def caption(item):
-    if item.get('custom_caption'):
-        return item['custom_caption'][:2100]
+    if item.get("custom_caption"):
+        return item["custom_caption"][:2100]
     tags = {"AI & ROBOTICS":"#AI #Robotics #MachineLearning",
             "SPACE & ASTRONOMY":"#Space #Astronomy #SpaceScience",
             "FUTURE TECH":"#FutureTech #Engineering #Innovation"}
-    topic = item.get("topic",item["category"])
+    topic = item["topic"]
     parts = [item["title"]]
     if label(item)=="PREPRINT":
         parts.append("Research preprint. Findings may still be awaiting peer review.")
-    parts.append("Background fact: "+item["explanation"])
-    parts.append("Source: "+item["source"]+" "+item.get("date","")+" "+item["link"])
-    if item.get("fact_link"):
-        parts.append("Fact source: "+item["fact_source"]+" "+item["fact_link"])
-    parts.append("Follow @astraa.universe for more.\n#AstraUniverse "+tags.get(topic,"#Technology"))
-    return "\n\n".join(parts)[:2100]
+    if item.get("date"):
+        parts.append("Source publication date: "+item["date"])
+    for key,heading in (("what","What it is"),("how","How it works"),("why","Why it matters"),("example","Example"),("fact","Key fact")):
+        parts.append(heading+" — "+item[key])
+    parts.append("Source: "+item["source"]+"\n"+item["link"])
+    parts.append("Follow @astraa.universe for science and engineering, explained.\n#AstraUniverse "+tags[topic])
+    result = "\n\n".join(parts)
+    if len(result) > 2100:
+        raise ValueError("Editorial caption exceeds limit")
+    return result
 
 def make_preview(config):
     out = PREVIEW
@@ -292,9 +283,7 @@ def prepare(config, slot, manual=False, scheduled_day=None):
             print("Manual announcement already processed; skipping.")
             return None
     else:
-        topic = config["slots"][int(slot)-1]["topic"]
-        feeds = [x for x in config["feeds"] if x["topic"]==topic]
-        item = choose(fetch_items(dict(config,feeds=feeds)), history, day, slot)
+        item = choose([], history, day, slot)
     if not item:
         print("No unique suitable content; skipping rather than fabricate or repeat.")
         return None
