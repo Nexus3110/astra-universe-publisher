@@ -108,5 +108,31 @@
     "caption": "How magnetic fusion aims to turn plasma into usable energy\n\nWhat it is — Fusion joins light atomic nuclei and releases energy. A tokamak is a research machine that uses magnetic fields to confine an extremely hot ionized gas called plasma.\n\nHow it works — Coils shape magnetic fields around a ring-shaped chamber. Charged particles follow the magnetic field, helping keep hot plasma away from the chamber walls as researchers study conditions favorable for nuclear fusion.\n\nWhy it matters — Future fusion power systems would need to sustain reactions and convert released energy into useful electricity reliably. Confinement, heat extraction and materials are major research challenges.\n\nExample — A tokamak experiment can adjust coil currents to shape and stabilize the plasma during a controlled discharge.\n\nKey fact — A tokamak confines electrically charged plasma using magnetic fields rather than a solid container touching the hottest plasma.\n\nSource: US Department of Energy\nhttps://www.energy.gov/science/doe-explainstokamaks\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #FutureTech #Engineering #Innovation",
     "container_id": "17922627939559498",
     "media_id": "18099695705673180"
+  },
+  "2026-12-20:1": {
+    "status": "reserved",
+    "item": {
+      "topic": "AI & ROBOTICS",
+      "title": "AI that learns from labeled examples",
+      "source": "IBM",
+      "link": "https://www.ibm.com/think/topics/supervised-learning",
+      "what": "Supervised learning trains a model on inputs paired with known answers. The model learns a relationship it can use to make predictions on new examples.",
+      "how": "During training, the algorithm compares its output with the known answer, then adjusts its parameters to reduce prediction error. A separate test set measures how well the model generalizes beyond training data.",
+      "why": "It enables automated recognition and prediction, but good results depend on representative data and evaluation under realistic conditions.",
+      "example": "A vision system can learn to distinguish acceptable products from defective ones using labeled images from a production line.",
+      "fact": "Classification predicts categories; regression predicts numerical values. Both can use supervised learning.",
+      "screen": [
+        "Train on examples with known answers.",
+        "Compare predictions with labels and adjust model parameters.",
+        "Test on unseen data before using the model in real work.",
+        "Classification gives a category; regression gives a number."
+      ],
+      "category": "TECH EXPLAINED",
+      "explanation": "Supervised learning trains a model on inputs paired with known answers. The model learns a relationship it can use to make predictions on new examples.",
+      "media_type": "IMAGE",
+      "id": "2ad600185842a4b43d0a85c3"
+    },
+    "file": "public/2026-12-20-1-2ad600185842a4b43d0a85c3.jpg",
+    "caption": "AI that learns from labeled examples\n\nWhat it is — Supervised learning trains a model on inputs paired with known answers. The model learns a relationship it can use to make predictions on new examples.\n\nHow it works — During training, the algorithm compares its output with the known answer, then adjusts its parameters to reduce prediction error. A separate test set measures how well the model generalizes beyond training data.\n\nWhy it matters — It enables automated recognition and prediction, but good results depend on representative data and evaluation under realistic conditions.\n\nExample — A vision system can learn to distinguish acceptable products from defective ones using labeled images from a production line.\n\nKey fact — Classification predicts categories; regression predicts numerical values. Both can use supervised learning.\n\nSource: IBM\nhttps://www.ibm.com/think/topics/supervised-learning\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #AI #Robotics #MachineLearning"
   }
 }
