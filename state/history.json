@@ -46,7 +46,7 @@
     "media_id": "18090601580544990"
   },
   "2026-12-19:10": {
-    "status": "reserved",
+    "status": "published",
     "item": {
       "id": "ded804fe1bb476c1b9e33efa",
       "title": "A light-year measures distance, not time",
@@ -56,6 +56,8 @@
       "link": "https://science.nasa.gov/exoplanets/what-is-a-light-year/"
     },
     "file": "public/2026-12-19-10-ded804fe1bb476c1b9e33efa.jpg",
-    "caption": "Light travels for one year to cover one light-year. Astronomers use this unit when distances are too vast for practical kilometre measurements.\n\nSource: https://science.nasa.gov/exoplanets/what-is-a-light-year/\n\nFollow ASTRA UNIVERSE for AI, science and future technology.\n#AstraUniverse #Technology #Science #FutureTech"
+    "caption": "Light travels for one year to cover one light-year. Astronomers use this unit when distances are too vast for practical kilometre measurements.\n\nSource: https://science.nasa.gov/exoplanets/what-is-a-light-year/\n\nFollow ASTRA UNIVERSE for AI, science and future technology.\n#AstraUniverse #Technology #Science #FutureTech",
+    "container_id": "17922591021559498",
+    "media_id": "17931442998438537"
   }
 }
