@@ -4,19 +4,8 @@ on:
     branches: [main]
     paths: ['.github/publisher-enabled', '.github/manual-post.json']
   schedule:
-    # Every two hours at :45 India time (UTC+5:30).
-    - cron: '15 19 * * *'
-    - cron: '15 21 * * *'
-    - cron: '15 23 * * *'
-    - cron: '15 1 * * *'
-    - cron: '15 3 * * *'
-    - cron: '15 5 * * *'
-    - cron: '15 7 * * *'
-    - cron: '15 9 * * *'
-    - cron: '15 11 * * *'
-    - cron: '15 13 * * *'
-    - cron: '15 15 * * *'
-    - cron: '15 17 * * *'
+    # Fixed IST slots at even-hour :45. Five backup checks per two-hour slot.
+    - cron: '15,35,55 * * * *'
   workflow_dispatch:
     inputs:
       live:
@@ -83,21 +72,45 @@ jobs:
           fi
           echo "enabled=$ENABLED" >> "$GITHUB_OUTPUT"
           if [ "$ENABLED" != true ]; then echo "Automatic publishing paused."; fi
-      - uses: actions/setup-python@v5
+      - name: Identify eligible slot
         if: steps.activation.outputs.enabled == 'true'
+        id: slot
+        env:
+          MANUAL_SLOT: ${{ inputs.slot }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = schedule ]; then
+            python3 scheduler.py --github-output
+          elif [ "$EVENT" = push ] && [ -f .github/manual-post.json ]; then
+            MODE=$(python3 -c 'import json; print(json.load(open(".github/manual-post.json")).get("mode","manual"))')
+            if [ "$MODE" = scheduled_recovery ]; then
+              python3 scheduler.py --request .github/manual-post.json --github-output
+            else
+              SLOT=$(python3 -c 'import json; print(json.load(open(".github/manual-post.json"))["slot"])')
+              case "$SLOT" in 1|2|3|4|5|6|7|8|9|10|11|12) ;; *) exit 1 ;; esac
+              echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
+              echo "manual=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            SLOT="${MANUAL_SLOT:-1}"
+            case "$SLOT" in 1|2|3|4|5|6|7|8|9|10|11|12) ;; *) exit 1 ;; esac
+            echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.slot.outputs.slot != ''
         with:
           python-version: '3.12'
-      - if: steps.activation.outputs.enabled == 'true'
+      - if: steps.slot.outputs.slot != ''
         run: pip install -r requirements.txt
       - name: Ensure video encoder for scheduled and manual Reels
-        if: steps.activation.outputs.enabled == 'true'
+        if: steps.slot.outputs.slot != ''
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi
       - name: Verify Instagram connection before reserving a slot
-        if: steps.activation.outputs.enabled == 'true'
+        if: steps.slot.outputs.slot != ''
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -105,42 +118,17 @@ jobs:
           META_API_VERSION: ${{ vars.META_API_VERSION }}
           META_LOGIN_MODE: ${{ vars.META_LOGIN_MODE }}
         run: python publisher.py check
-      - name: Identify slot
-        if: steps.activation.outputs.enabled == 'true'
-        id: slot
-        env:
-          SCHEDULE: ${{ github.event.schedule }}
-          MANUAL_SLOT: ${{ inputs.slot }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          case "$SCHEDULE" in
-            '15 19 * * *') SLOT=1 ;;
-            '15 21 * * *') SLOT=2 ;;
-            '15 23 * * *') SLOT=3 ;;
-            '15 1 * * *') SLOT=4 ;;
-            '15 3 * * *') SLOT=5 ;;
-            '15 5 * * *') SLOT=6 ;;
-            '15 7 * * *') SLOT=7 ;;
-            '15 9 * * *') SLOT=8 ;;
-            '15 11 * * *') SLOT=9 ;;
-            '15 13 * * *') SLOT=10 ;;
-            '15 15 * * *') SLOT=11 ;;
-            '15 17 * * *') SLOT=12 ;;
-            '') if [ "$EVENT" = push ]; then
-                  if [ -f .github/manual-post.json ]; then SLOT=$(python -c 'import json; print(json.load(open(".github/manual-post.json"))["slot"])'); else SLOT=1; fi
-                else SLOT="$MANUAL_SLOT"; fi ;;
-            *) exit 1 ;;
-          esac
-          case "$SLOT" in 1|2|3|4|5|6|7|8|9|10|11|12) ;; *) exit 1 ;; esac
-          echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
       - name: Reserve unique content and create media
-        if: steps.activation.outputs.enabled == 'true'
+        if: steps.slot.outputs.slot != ''
         id: reserve
         env:
           SLOT: ${{ steps.slot.outputs.slot }}
-          EVENT: ${{ github.event_name }}
+          SCHEDULED_DAY: ${{ steps.slot.outputs.day }}
+          MANUAL: ${{ steps.slot.outputs.manual }}
         run: |
-          if [ "$EVENT" = push ] && [ -f .github/manual-post.json ]; then
+          if [ -n "$SCHEDULED_DAY" ]; then
+            python publisher.py prepare --slot "$SLOT" --github-output --scheduled-day "$SCHEDULED_DAY"
+          elif [ "$MANUAL" = true ]; then
             python publisher.py prepare --slot "$SLOT" --github-output --manual
           else
             python publisher.py prepare --slot "$SLOT" --github-output

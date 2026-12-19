@@ -26,8 +26,7 @@ HISTORY = ROOT / "state/history.json"
 PUBLIC = ROOT / "public"
 PREVIEW = ROOT / "preview"
 GRAPH_HOSTS = {"unified": "https://graph.facebook.com", "facebook": "https://graph.facebook.com", "instagram": "https://graph.instagram.com"}
-SCHEDULE = {'15 19 * * *': '1', '15 21 * * *': '2', '15 23 * * *': '3', '15 1 * * *': '4', '15 3 * * *': '5', '15 5 * * *': '6', '15 7 * * *': '7', '15 9 * * *': '8', '15 11 * * *': '9', '15 13 * * *': '10', '15 15 * * *': '11', '15 17 * * *': '12'}
-SLOTS = ('00:45', '02:45', '04:45', '06:45', '08:45', '10:45', '12:45', '14:45', '16:45', '18:45', '20:45', '22:45')
+from scheduler import SLOTS, due_slot
 
 def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -265,12 +264,16 @@ def make_preview(config):
 def local_day(config):
     return datetime.now(ZoneInfo(config["timezone"])).date().isoformat()
 
-def prepare(config, slot, manual=False):
+def prepare(config, slot, manual=False, scheduled_day=None):
     if slot not in {str(i) for i in range(1, len(SLOTS)+1)}:
         print("Invalid daily slot; skipping.")
         return None
     history = read_json(HISTORY)
     day = local_day(config)
+    if scheduled_day is not None:
+        if due_slot(config, history, datetime.now(ZoneInfo(config["timezone"]))) != (scheduled_day, slot) or day != scheduled_day:
+            print("Scheduled slot is no longer eligible; skipping.")
+            return None
     run_key = f"{day}:{slot}"
     if run_key in history:
         print("Slot already reserved or published; skipping to prevent duplicates.")
@@ -447,6 +450,7 @@ def main():
     prep.add_argument("--slot",choices=[str(i) for i in range(1, len(SLOTS)+1)],required=True)
     prep.add_argument("--github-output",action="store_true")
     prep.add_argument("--manual",action="store_true")
+    prep.add_argument("--scheduled-day")
     pub = sub.add_parser("publish")
     pub.add_argument("--key",required=True)
     pub.add_argument("--repo",required=True)
@@ -458,7 +462,7 @@ def main():
     if args.command == "preview":
         make_preview(config)
     elif args.command == "prepare":
-        key = prepare(config,args.slot,args.manual)
+        key = prepare(config,args.slot,args.manual,args.scheduled_day)
         if args.github_output:
             with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out: out.write(f"key={key or ''}\n")
     elif args.command == "publish":

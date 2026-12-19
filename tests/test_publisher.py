@@ -92,15 +92,38 @@ class Tests(unittest.TestCase):
         self.assertIsNone(p.choose([example],hist,"today","2"))
 
     def test_schedule_matches_config(self):
-        self.assertEqual(len(p.SCHEDULE), 12)
-        self.assertEqual(p.read_json(p.CONFIG)["max_posts_per_day"], 12)
+        from scheduler import SLOTS, due_slot
+        cfg = p.read_json(p.CONFIG)
+        self.assertEqual(len(SLOTS), 12)
+        self.assertEqual(cfg["max_posts_per_day"], 12)
         workflow = (p.ROOT / ".github/workflows/publish.yml").read_text()
-        for cron, slot in p.SCHEDULE.items():
-            self.assertIn(f"- cron: '{cron}'", workflow)
-            self.assertIn(f"'{cron}') SLOT={slot} ;;", workflow)
-            minute, hour, *_ = cron.split()
-            local_minutes = (int(hour)*60+int(minute)+330)%1440
-            self.assertEqual(p.SLOTS[int(slot)-1], f"{local_minutes//60:02}:{local_minutes%60:02}")
+        self.assertIn("- cron: '15,35,55 * * * *'", workflow)
+        self.assertIn("python3 scheduler.py --github-output", workflow)
+        from zoneinfo import ZoneInfo
+        ist = ZoneInfo("Asia/Kolkata")
+        for i, time in enumerate(SLOTS, 1):
+            h, m = map(int, time.split(":"))
+            now = datetime(2026,12,19,h,m,tzinfo=ist)
+            key = f"2026-12-19:{i}"
+            self.assertEqual(due_slot(cfg, {}, now), ("2026-12-19", str(i)))
+            for status in ("reserved", "publishing", "published", "needs_review", "container_created"):
+                self.assertIsNone(due_slot(cfg, {key: {"status": status}}, now))
+        # First missed trigger is recoverable at every subsequent wake-up.
+        for hour, minute in [(20,45),(21,5),(21,25),(21,45),(22,5),(22,25)]:
+            self.assertEqual(due_slot(cfg, {}, datetime(2026,12,19,hour,minute,tzinfo=ist)), ("2026-12-19","11"))
+        # A previous day's missing slot cannot consume today's quota.
+        self.assertIsNone(due_slot(cfg, {}, datetime(2026,12,20,0,44,tzinfo=ist)))
+        self.assertEqual(due_slot(cfg, {}, datetime(2026,12,20,0,45,tzinfo=ist)), ("2026-12-20","1"))
+        # Do not catch up older slots after their successor becomes due.
+        self.assertEqual(due_slot(cfg, {}, datetime(2026,12,19,22,45,tzinfo=ist)), ("2026-12-19","12"))
+
+    def test_stale_scheduled_prepare_skips_before_fetching_or_rendering(self):
+        with tempfile.TemporaryDirectory() as temp:
+            hist = Path(temp)/"history.json"; p.write_json(hist,{})
+            with patch.object(p,"HISTORY",hist), patch.object(p,"local_day",return_value="2026-12-19"), patch.object(p,"fetch_items") as fetch, patch.object(p,"due_slot",return_value=("2026-12-19","12")):
+                self.assertIsNone(p.prepare(p.read_json(p.CONFIG),"11",scheduled_day="2026-12-19"))
+                fetch.assert_not_called()
+                self.assertEqual(p.read_json(hist),{})
 
     def test_fail_on_container_error(self):
         g=p.Graph("test-token","v27.0")

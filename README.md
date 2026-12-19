@@ -117,7 +117,7 @@ Do not upload private content.
    Verify the post is visible and the history records a media ID. Pause via
    `PUBLISH_ENABLED=false`, editing the switch to `false`, or disabling the
    publishing workflow in Actions. An explicit variable overrides the file.
-7. The twelve daily cron schedules then run automatically, with no phone or PC
+7. The recurring scheduler then runs automatically, with no phone or PC
    kept online. Scheduled jobs may start late or be dropped by GitHub. Do not
    assume a post has published until the log/history confirms it.
 
@@ -142,11 +142,9 @@ The target for a full day is 3 images and 2 Reels each for AI & Robotics and Spa
 | 11 | 20:45 | 15 15 * * * | AI & ROBOTICS | REELS |
 | 12 | 22:45 | 15 17 * * * | FUTURE TECH | IMAGE |
 
-Change the workflow cron expressions and the corresponding slot mapping in the
-workflow's case statement together to modify these times. The account is limited
-to twelve reserved attempts per local day; a failed slot is not automatically
-retried to avoid duplicate posts. This app does not claim to guarantee twelve
-successful posts every single day.
+The fixed times above are the due slots. GitHub wakes the workflow every 20 minutes (UTC :15, :35, :55). It selects only the current eligible IST slot before installing dependencies or contacting Meta. The other five wake-ups in each two-hour interval serve as backup checks. The last slot expires at midnight IST so the next day's cap remains independent. If an entire slot window is missed, it is not replayed later. The ledger is checked again before reservation. Reserved, published, or uncertain attempts are never automatically re-published. No more than twelve reserved attempts per local day; this cannot guarantee twelve successful posts.
+
+An independent owner-authorized backup can request the currently due slot by updating `.github/manual-post.json` on main with `{"mode":"scheduled_recovery","date":"YYYY-MM-DD","slot":"11"}` (using the real date and slot). This does not supply custom content. The workflow validates the request against the same due-slot calculation and ledger; stale requests, existing reservations, and emergency stops are ignored. No token or account ID is included in this file. The backup is optional; the GitHub schedule does not depend on ChatGPT.
 
 ## How it works
 
