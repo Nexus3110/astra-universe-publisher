@@ -52,12 +52,23 @@ class Tests(unittest.TestCase):
             hist=Path(temp)/"history.json"; p.write_json(hist,{})
             with patch.object(p,"HISTORY",hist),patch.object(p,"PUBLIC",Path(temp)/"public"),patch.object(p,"local_day",return_value="2026-12-19"),patch.object(p,"fetch_items",return_value=[]):
                 cfg=p.read_json(p.CONFIG)
-                for slot in "12345":
+                for slot in map(str,range(1,13)):
                     self.assertEqual(p.prepare(cfg,slot),f"2026-12-19:{slot}")
                 self.assertIsNone(p.prepare(cfg,"1"))
-                self.assertIsNone(p.prepare(cfg,"6"))
-                self.assertEqual(len(p.read_json(hist)),5)
-                self.assertEqual(len({r["item"]["id"] for r in p.read_json(hist).values()}),5)
+                self.assertIsNone(p.prepare(cfg,"13"))
+                self.assertEqual(len(p.read_json(hist)),12)
+                self.assertEqual(len({r["item"]["id"] for r in p.read_json(hist).values()}),12)
+
+    def test_schedule_matches_config(self):
+        self.assertEqual(len(p.SCHEDULE), 12)
+        self.assertEqual(p.read_json(p.CONFIG)["max_posts_per_day"], 12)
+        workflow = (p.ROOT / ".github/workflows/publish.yml").read_text()
+        for cron, slot in p.SCHEDULE.items():
+            self.assertIn(f"- cron: '{cron}'", workflow)
+            self.assertIn(f"'{cron}') SLOT={slot} ;;", workflow)
+            minute, hour, *_ = cron.split()
+            local_minutes = (int(hour)*60+int(minute)+330)%1440
+            self.assertEqual(p.SLOTS[int(slot)-1], f"{local_minutes//60:02}:{local_minutes%60:02}")
 
     def test_fail_on_container_error(self):
         g=p.Graph("test-token","v27.0")

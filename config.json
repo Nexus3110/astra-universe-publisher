@@ -1,7 +1,7 @@
 {
   "brand": "ASTRA UNIVERSE",
   "timezone": "Asia/Kolkata",
-  "max_posts_per_day": 5,
+  "max_posts_per_day": 12,
   "freshness_days": 21,
   "feeds": [
     {"name": "OpenAI", "category": "AI", "url": "https://openai.com/news/rss.xml"},

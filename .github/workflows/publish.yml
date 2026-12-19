@@ -4,12 +4,19 @@ on:
     branches: [main]
     paths: ['.github/publisher-enabled', '.github/manual-post.json']
   schedule:
-    # 07:45, 10:45, 13:45, 16:45, 19:45 India time (UTC+5:30).
-    - cron: '15 2 * * *'
+    # Every two hours at :45 India time (UTC+5:30).
+    - cron: '15 19 * * *'
+    - cron: '15 21 * * *'
+    - cron: '15 23 * * *'
+    - cron: '15 1 * * *'
+    - cron: '15 3 * * *'
     - cron: '15 5 * * *'
-    - cron: '15 8 * * *'
+    - cron: '15 7 * * *'
+    - cron: '15 9 * * *'
     - cron: '15 11 * * *'
-    - cron: '15 14 * * *'
+    - cron: '15 13 * * *'
+    - cron: '15 15 * * *'
+    - cron: '15 17 * * *'
   workflow_dispatch:
     inputs:
       live:
@@ -20,7 +27,7 @@ on:
       slot:
         description: 'Daily slot (duplicate slots are skipped)'
         type: choice
-        options: ['1', '2', '3', '4', '5']
+        options: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']
         default: '1'
 
 concurrency:
@@ -100,17 +107,24 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           case "$SCHEDULE" in
-            '15 2 * * *') SLOT=1 ;;
-            '15 5 * * *') SLOT=2 ;;
-            '15 8 * * *') SLOT=3 ;;
-            '15 11 * * *') SLOT=4 ;;
-            '15 14 * * *') SLOT=5 ;;
+            '15 19 * * *') SLOT=1 ;;
+            '15 21 * * *') SLOT=2 ;;
+            '15 23 * * *') SLOT=3 ;;
+            '15 1 * * *') SLOT=4 ;;
+            '15 3 * * *') SLOT=5 ;;
+            '15 5 * * *') SLOT=6 ;;
+            '15 7 * * *') SLOT=7 ;;
+            '15 9 * * *') SLOT=8 ;;
+            '15 11 * * *') SLOT=9 ;;
+            '15 13 * * *') SLOT=10 ;;
+            '15 15 * * *') SLOT=11 ;;
+            '15 17 * * *') SLOT=12 ;;
             '') if [ "$EVENT" = push ]; then
                   if [ -f .github/manual-post.json ]; then SLOT=$(python -c 'import json; print(json.load(open(".github/manual-post.json"))["slot"])'); else SLOT=1; fi
                 else SLOT="$MANUAL_SLOT"; fi ;;
             *) exit 1 ;;
           esac
-          case "$SLOT" in 1|2|3|4|5) ;; *) exit 1 ;; esac
+          case "$SLOT" in 1|2|3|4|5|6|7|8|9|10|11|12) ;; *) exit 1 ;; esac
           echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
       - name: Reserve unique content and create image
         if: steps.activation.outputs.enabled == 'true'

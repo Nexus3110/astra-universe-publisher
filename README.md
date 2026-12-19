@@ -1,6 +1,6 @@
 # ASTRA UNIVERSE · Free Instagram Publisher
 
-Five automated **image-feed post slots** per day, with an original minimalist
+Twelve automated **image-feed post slots** per day, with an original minimalist
 card template, source-attributed captions, a duplicate-prevention ledger, and
 a free GitHub Actions deployment. There is no paid AI model or social-media
 scheduler dependency. This does not automate likes, follows, DMs or spam.
@@ -117,7 +117,7 @@ Do not upload private content.
    Verify the post is visible and the history records a media ID. Pause via
    `PUBLISH_ENABLED=false`, editing the switch to `false`, or disabling the
    publishing workflow in Actions. An explicit variable overrides the file.
-7. The five daily cron schedules then run automatically, with no phone or PC
+7. The twelve daily cron schedules then run automatically, with no phone or PC
    kept online. Scheduled jobs may start late or be dropped by GitHub. Do not
    assume a post has published until the log/history confirms it.
 
@@ -125,16 +125,23 @@ Do not upload private content.
 
 | Slot | IST | UTC cron |
 |---|---|---|
-| 1 | 07:45 | 15 2 * * * |
-| 2 | 10:45 | 15 5 * * * |
-| 3 | 13:45 | 15 8 * * * |
-| 4 | 16:45 | 15 11 * * * |
-| 5 | 19:45 | 15 14 * * * |
+| 1 | 00:45 | 15 19 * * * |
+| 2 | 02:45 | 15 21 * * * |
+| 3 | 04:45 | 15 23 * * * |
+| 4 | 06:45 | 15 1 * * * |
+| 5 | 08:45 | 15 3 * * * |
+| 6 | 10:45 | 15 5 * * * |
+| 7 | 12:45 | 15 7 * * * |
+| 8 | 14:45 | 15 9 * * * |
+| 9 | 16:45 | 15 11 * * * |
+| 10 | 18:45 | 15 13 * * * |
+| 11 | 20:45 | 15 15 * * * |
+| 12 | 22:45 | 15 17 * * * |
 
 Change the workflow cron expressions and the corresponding slot mapping in the
 workflow's case statement together to modify these times. The account is limited
-to five reserved attempts per local day; a failed slot is not automatically
-retried to avoid duplicate posts. This app does not claim to guarantee five
+to twelve reserved attempts per local day; a failed slot is not automatically
+retried to avoid duplicate posts. This app does not claim to guarantee twelve
 successful posts every single day.
 
 ## How it works

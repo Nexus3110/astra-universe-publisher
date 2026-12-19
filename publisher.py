@@ -25,8 +25,8 @@ HISTORY = ROOT / "state/history.json"
 PUBLIC = ROOT / "public"
 PREVIEW = ROOT / "preview"
 GRAPH_HOSTS = {"unified": "https://graph.facebook.com", "facebook": "https://graph.facebook.com", "instagram": "https://graph.instagram.com"}
-SCHEDULE = {"15 2 * * *": "1", "15 5 * * *": "2", "15 8 * * *": "3", "15 11 * * *": "4", "15 14 * * *": "5"}
-SLOTS = ("07:45", "10:45", "13:45", "16:45", "19:45")
+SCHEDULE = {'15 19 * * *': '1', '15 21 * * *': '2', '15 23 * * *': '3', '15 1 * * *': '4', '15 3 * * *': '5', '15 5 * * *': '6', '15 7 * * *': '7', '15 9 * * *': '8', '15 11 * * *': '9', '15 13 * * *': '10', '15 15 * * *': '11', '15 17 * * *': '12'}
+SLOTS = ('00:45', '02:45', '04:45', '06:45', '08:45', '10:45', '12:45', '14:45', '16:45', '18:45', '20:45', '22:45')
 
 def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -108,7 +108,7 @@ def choose(items, history, day, slot):
     existing_sources = {r["item"]["source"] for k,r in history.items() if k.startswith(day + ":") and "item" in r}
     remaining = [x for x in items if x["id"] not in seen]
     # Use a different editorial lane for each scheduled slot when possible.
-    preferred = {"1":"AI","2":"SPACE","3":"RESEARCH PREPRINT","4":"AI","5":"SPACE"}.get(slot)
+    preferred = ("AI", "SPACE", "RESEARCH PREPRINT")[(int(slot)-1) % 3]
     def rank(x):
         return (x["source"] not in existing_sources, x["category"] == preferred, x.get("date",""))
     if remaining:
@@ -238,13 +238,16 @@ def local_day(config):
     return datetime.now(ZoneInfo(config["timezone"])).date().isoformat()
 
 def prepare(config, slot, manual=False):
+    if slot not in {str(i) for i in range(1, len(SLOTS)+1)}:
+        print("Invalid daily slot; skipping.")
+        return None
     history = read_json(HISTORY)
     day = local_day(config)
     run_key = f"{day}:{slot}"
     if run_key in history:
         print("Slot already reserved or published; skipping to prevent duplicates.")
         return None
-    max_per_day = min(5,int(config["max_posts_per_day"]))
+    max_per_day = min(len(SLOTS),int(config["max_posts_per_day"]))
     if sum(k.startswith(day+":") for k in history) >= max_per_day:
         print("Daily cap reached; skipping.")
         return None
@@ -384,7 +387,7 @@ def main():
     sub = p.add_subparsers(dest="command",required=True)
     sub.add_parser("preview")
     prep = sub.add_parser("prepare")
-    prep.add_argument("--slot",choices=list("12345"),required=True)
+    prep.add_argument("--slot",choices=[str(i) for i in range(1, len(SLOTS)+1)],required=True)
     prep.add_argument("--github-output",action="store_true")
     prep.add_argument("--manual",action="store_true")
     pub = sub.add_parser("publish")
