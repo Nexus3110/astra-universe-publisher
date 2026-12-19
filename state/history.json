@@ -80,5 +80,31 @@
     "caption": "How we built Intelligent UI in ChatGPT\n\nBackground fact: Physical AI combines intelligent algorithms with hardware that can sense and act in real environments. An autonomous mobile robot is one example.\n\nSource: OpenAI 2026-12-18 https://openai.com/index/how-we-built-intelligent-ui\n\nFact source: IBM Think https://www.ibm.com/think/topics/physical-ai\n\nFollow @astraa.universe for more.\n#AstraUniverse #AI #Robotics #MachineLearning",
     "container_id": "17922612519559498",
     "media_id": "18115950470182803"
+  },
+  "2026-12-19:12": {
+    "status": "reserved",
+    "item": {
+      "topic": "FUTURE TECH",
+      "title": "How magnetic fusion aims to turn plasma into usable energy",
+      "source": "US Department of Energy",
+      "link": "https://www.energy.gov/science/doe-explainstokamaks",
+      "what": "Fusion joins light atomic nuclei and releases energy. A tokamak is a research machine that uses magnetic fields to confine an extremely hot ionized gas called plasma.",
+      "how": "Coils shape magnetic fields around a ring-shaped chamber. Charged particles follow the magnetic field, helping keep hot plasma away from the chamber walls as researchers study conditions favorable for nuclear fusion.",
+      "why": "Future fusion power systems would need to sustain reactions and convert released energy into useful electricity reliably. Confinement, heat extraction and materials are major research challenges.",
+      "example": "A tokamak experiment can adjust coil currents to shape and stabilize the plasma during a controlled discharge.",
+      "fact": "A tokamak confines electrically charged plasma using magnetic fields rather than a solid container touching the hottest plasma.",
+      "screen": [
+        "Fusion joins light nuclei and releases energy.",
+        "Magnetic coils confine charged plasma in a ring-shaped chamber.",
+        "The goal is reliable energy generation, still an engineering challenge.",
+        "A tokamak uses magnetic confinement to keep hot plasma controlled."
+      ],
+      "category": "TECH EXPLAINED",
+      "explanation": "Fusion joins light atomic nuclei and releases energy. A tokamak is a research machine that uses magnetic fields to confine an extremely hot ionized gas called plasma.",
+      "media_type": "IMAGE",
+      "id": "c56f051c21f8fb9ad28e5f9a"
+    },
+    "file": "public/2026-12-19-12-c56f051c21f8fb9ad28e5f9a.jpg",
+    "caption": "How magnetic fusion aims to turn plasma into usable energy\n\nWhat it is — Fusion joins light atomic nuclei and releases energy. A tokamak is a research machine that uses magnetic fields to confine an extremely hot ionized gas called plasma.\n\nHow it works — Coils shape magnetic fields around a ring-shaped chamber. Charged particles follow the magnetic field, helping keep hot plasma away from the chamber walls as researchers study conditions favorable for nuclear fusion.\n\nWhy it matters — Future fusion power systems would need to sustain reactions and convert released energy into useful electricity reliably. Confinement, heat extraction and materials are major research challenges.\n\nExample — A tokamak experiment can adjust coil currents to shape and stabilize the plasma during a controlled discharge.\n\nKey fact — A tokamak confines electrically charged plasma using magnetic fields rather than a solid container touching the hottest plasma.\n\nSource: US Department of Energy\nhttps://www.energy.gov/science/doe-explainstokamaks\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #FutureTech #Engineering #Innovation"
   }
 }
