@@ -27,6 +27,17 @@ class Tests(unittest.TestCase):
                 self.assertEqual(im.size,(1080,1350))
                 self.assertEqual(im.format,"JPEG")
 
+    def test_login_hosts_and_identity(self):
+        g=p.Graph("test-token","v27.0","unified")
+        self.assertEqual(g.host,"https://graph.facebook.com")
+        self.assertEqual(p.Graph("test-token","v27.0","instagram").host,"https://graph.instagram.com")
+        with self.assertRaises(p.GraphError):
+            p.Graph("test-token","v27.0","https://evil.example")
+        with patch.object(g,"call",return_value={"id":"123","username":"astraa.universe"}):
+            self.assertEqual(p.verify_account(g,"123","@Astraa.universe"),"astraa.universe")
+            with self.assertRaises(p.GraphError):
+                p.verify_account(g,"123","wrong.account")
+
     def test_graph_two_step(self):
         g=p.Graph("test-token","v27.0")
         events=[]

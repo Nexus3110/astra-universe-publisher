@@ -100,6 +100,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_EXPECTED_USERNAME: ${{ vars.IG_EXPECTED_USERNAME }}
           META_API_VERSION: ${{ vars.META_API_VERSION }}
+          META_LOGIN_MODE: ${{ vars.META_LOGIN_MODE }}
           PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED }}
           RUN_KEY: ${{ steps.reserve.outputs.key }}
           COMMIT_SHA: ${{ steps.commit.outputs.sha }}

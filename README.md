@@ -37,19 +37,19 @@ need to keep your PC switched on after cloud deployment.
 
 1. Make ASTRA UNIVERSE a professional Creator or Business account if it is not
    already.
-2. Go to [Meta for Developers](https://developers.facebook.com/apps/) and create
-   an app for your own account. Set up Instagram API with Instagram Login,
-   not Facebook Login. Exact dashboard labels can change.
-3. In the Instagram API setup, add/authorize your own Instagram professional
-   account. If Meta asks for a tester invitation or verification, accept it
-   from your own account. Standard Access is designed for your own accounts
-   you have added to the app; broader access can require App Review.
-4. Obtain an Instagram user access token and account ID for your account with
-   the `instagram_business_basic` and
-   `instagram_business_content_publishing` permissions. Use Meta's
-   supported token flow in the developer dashboard. The publishing API uses
-   `graph.instagram.com`; Facebook Page access tokens from the older Facebook
-   Login flow are not interchangeable.
+2. Create your Meta app and select the Instagram messaging and content use case.
+   For newer apps, use Instagram API with Unified login and connect your
+   professional account to your own business portfolio.
+3. Add your own Instagram account as an Instagram Tester and accept the
+   invitation in Instagram. Create a custom General login configuration,
+   system-user token, Instagram account asset only, and request
+   `instagram_basic` and `instagram_content_publish` for posting.
+   Comments and messages are optional; this publisher does not use them.
+   Advertising permissions and ad accounts are not needed.
+4. Generate the system-user token in the Meta app dashboard. For Unified
+   login the API host is `graph.facebook.com` (the default in this project).
+   Existing Instagram Login integrations may set `META_LOGIN_MODE=instagram`
+   to use `graph.instagram.com` with the matching Instagram user token.
 5. Prefer a long-lived token where available. Token expiry/revocation requires
    a renewal or reauthorization; this tool intentionally does not create a
    long-lived GitHub personal access token to rewrite its own secrets.
@@ -88,18 +88,21 @@ Do not upload private content.
    ```
 
 2. In repository **Settings → Secrets and variables → Actions → Secrets**, add:
-   - `IG_ACCESS_TOKEN`: Instagram user token, not a password
+   - `IG_ACCESS_TOKEN`: Meta access token for the authorized account, not a password
    - `IG_USER_ID`: numeric ID of the authorized Instagram account
 3. In **Variables** (same section), add:
    - `IG_EXPECTED_USERNAME`: exact Instagram handle without @
    - `META_API_VERSION`: a supported version shown in Meta developer
      documentation; code defaults to `v27.0`, adjust if your app requires another
+   - `META_LOGIN_MODE`: `unified` (default), `facebook` or `instagram` for the matching legacy login
    - `PUBLISH_ENABLED`: `false` until ready
 4. Ensure GitHub Actions is enabled and its repository workflow permissions
    permit the workflow to write its publication state and generated images.
    Do not protect the default branch against bot commits without adjusting the
    workflow. No personal access token is needed for these commits.
-5. In **Actions → Astra Universe Publisher → Run workflow**, leave **live**
+5. First run **Actions → Check Instagram connection → Run workflow** on the
+   default branch. This checks account identity and reads the publishing quota
+   without posting. Then in **Actions → Astra Universe Publisher → Run workflow**, leave **live**
    unchecked. Download the preview artifact after success and inspect five
    sample posts.
 6. When satisfied, set the repository variable `PUBLISH_ENABLED=true`, and run
@@ -141,7 +144,7 @@ deliberately skips the same slot on repeat runs.
 
 ### Troubleshooting
 
-- Authentication errors: check the correct Instagram Login token, scopes,
+- Authentication errors: check the correct Meta login mode, token, scopes,
   app role, account ID, username and API version. Renew expired tokens.
 - Container errors: check that the public GitHub URL serves a valid JPEG and
   that Meta can fetch it. Investigate the reported error code in Meta docs.

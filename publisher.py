@@ -24,7 +24,7 @@ CONFIG = ROOT / "config.json"
 HISTORY = ROOT / "state/history.json"
 PUBLIC = ROOT / "public"
 PREVIEW = ROOT / "preview"
-GRAPH_HOST = "https://graph.instagram.com"
+GRAPH_HOSTS = {"unified": "https://graph.facebook.com", "facebook": "https://graph.facebook.com", "instagram": "https://graph.instagram.com"}
 SCHEDULE = {"15 2 * * *": "1", "15 5 * * *": "2", "15 8 * * *": "3", "15 11 * * *": "4", "15 14 * * *": "5"}
 SLOTS = ("07:45", "10:45", "13:45", "16:45", "19:45")
 
@@ -228,18 +228,27 @@ def prepare(config, slot):
 class GraphError(Exception):
     pass
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 class Graph:
-    def __init__(self, token, version):
+    def __init__(self, token, version, login_mode=None):
         if not token:
             raise GraphError("Instagram token missing")
         if not re.fullmatch(r"v\d+\.\d+", version):
             raise GraphError("Invalid API version")
+        mode = (login_mode or os.environ.get("META_LOGIN_MODE") or "unified").strip().lower()
+        if mode not in GRAPH_HOSTS:
+            raise GraphError("Invalid Meta login mode")
+        self.host = GRAPH_HOSTS[mode]
         self.token = token
         self.version = version
+        self.opener = urllib.request.build_opener(NoRedirect())
     def call(self, method, path, params=None):
         if not re.fullmatch(r"[A-Za-z0-9_/]+",path):
             raise GraphError("Invalid endpoint")
-        url = f"{GRAPH_HOST}/{self.version}/{path}"
+        url = f"{self.host}/{self.version}/{path}"
         payload = urllib.parse.urlencode(params or {}).encode()
         data = None
         if method == "GET":
@@ -248,7 +257,7 @@ class Graph:
             data = payload
         request = urllib.request.Request(url, data=data, method=method, headers={"Authorization":"Bearer "+self.token,"Content-Type":"application/x-www-form-urlencoded"})
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
+            with self.opener.open(request, timeout=30) as response:
                 return json.load(response)
         except urllib.error.HTTPError as e:
             # Never log the full request, credentials, or an external response body.
@@ -282,6 +291,15 @@ class Graph:
             raise GraphError("Meta did not return a valid published media ID")
         return media_id
 
+def verify_account(graph, user_id, expected):
+    expected = expected.strip().lstrip("@").casefold()
+    if not user_id.isdigit() or not expected:
+        raise GraphError("Set account ID and expected Instagram username")
+    account = graph.call("GET", user_id, {"fields": "id,username"})
+    if str(account.get("id")) != user_id or str(account.get("username", "")).casefold() != expected:
+        raise GraphError("Account identity mismatch; no post sent")
+    return expected
+
 def publish_reserved(run_key, repo, sha):
     history = read_json(HISTORY)
     record = history.get(run_key)
@@ -297,9 +315,7 @@ def publish_reserved(run_key, repo, sha):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repo) or not re.fullmatch(r"[0-9a-f]{40}",sha):
         raise GraphError("Invalid repository or revision")
     graph = Graph(token,os.environ.get("META_API_VERSION") or "v27.0")
-    account = graph.call("GET",user_id,{"fields":"id,username"})
-    if str(account.get("id")) != user_id or str(account.get("username","")).casefold() != expected:
-        raise GraphError("Account identity mismatch; no post sent")
+    verify_account(graph, user_id, expected)
     url = f"https://raw.githubusercontent.com/{repo}/{sha}/{record['file']}"
     # Ensure the image is externally reachable, without sending Meta credentials to GitHub.
     with urllib.request.urlopen(url, timeout=25) as response:
@@ -345,9 +361,12 @@ def main():
     else:
         graph = Graph(os.environ.get("IG_ACCESS_TOKEN",""),args.version)
         uid = os.environ.get("IG_USER_ID","")
-        if not uid.isdigit(): raise GraphError("IG_USER_ID must be numeric")
-        account = graph.call("GET",uid,{"fields":"id,username"})
-        print("Verified account:",account.get("username"),"ID:",account.get("id"))
+        verified = verify_account(graph, uid, os.environ.get("IG_EXPECTED_USERNAME", ""))
+        print("Verified account:", verified, "using", graph.host)
+        limit = graph.call("GET", f"{uid}/content_publishing_limit", {"fields": "quota_usage"})
+        if not isinstance(limit.get("data"), list):
+            raise GraphError("Publishing quota check did not return expected data")
+        print("Read-only publishing quota check succeeded. No post was sent.")
     return 0
 
 if __name__ == "__main__":
