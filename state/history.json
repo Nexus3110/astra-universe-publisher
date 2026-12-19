@@ -61,7 +61,7 @@
     "media_id": "17931442998438537"
   },
   "2026-12-19:11": {
-    "status": "reserved",
+    "status": "published",
     "item": {
       "topic": "AI & ROBOTICS",
       "id": "74b32089a32471ab7e16347d",
@@ -77,6 +77,8 @@
       "fact_link": "https://www.ibm.com/think/topics/physical-ai"
     },
     "file": "public/2026-12-19-11-74b32089a32471ab7e16347d.mp4",
-    "caption": "How we built Intelligent UI in ChatGPT\n\nBackground fact: Physical AI combines intelligent algorithms with hardware that can sense and act in real environments. An autonomous mobile robot is one example.\n\nSource: OpenAI 2026-12-18 https://openai.com/index/how-we-built-intelligent-ui\n\nFact source: IBM Think https://www.ibm.com/think/topics/physical-ai\n\nFollow @astraa.universe for more.\n#AstraUniverse #AI #Robotics #MachineLearning"
+    "caption": "How we built Intelligent UI in ChatGPT\n\nBackground fact: Physical AI combines intelligent algorithms with hardware that can sense and act in real environments. An autonomous mobile robot is one example.\n\nSource: OpenAI 2026-12-18 https://openai.com/index/how-we-built-intelligent-ui\n\nFact source: IBM Think https://www.ibm.com/think/topics/physical-ai\n\nFollow @astraa.universe for more.\n#AstraUniverse #AI #Robotics #MachineLearning",
+    "container_id": "17922612519559498",
+    "media_id": "18115950470182803"
   }
 }
