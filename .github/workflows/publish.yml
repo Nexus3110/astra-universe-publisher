@@ -65,6 +65,12 @@ jobs:
           OVERRIDE: ${{ vars.PUBLISH_ENABLED }}
         run: |
           ENABLED=false
+          # Fail closed: only an explicit false emergency-stop permits publication.
+          if [ "$(cat .github/emergency-stop 2>/dev/null)" != false ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Emergency stop active. No publication."
+            exit 0
+          fi
           if [ "$OVERRIDE" = true ] || { [ -z "$OVERRIDE" ] && [ "$(cat .github/publisher-enabled 2>/dev/null)" = true ]; }; then
             ENABLED=true
           fi
@@ -128,8 +134,19 @@ jobs:
           git commit -m "Reserve Astra slot"
           git push origin "HEAD:$GITHUB_REF_NAME"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Publish to the verified Instagram account
+      - name: Recheck emergency stop immediately before publication
+        id: final_gate
         if: steps.commit.outcome == 'success' && steps.reserve.outputs.key != ''
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch --no-tags --depth=1 origin "refs/heads/$DEFAULT_BRANCH"
+          if [ "$(git show FETCH_HEAD:.github/emergency-stop 2>/dev/null)" != false ]; then
+            echo "Emergency stop active. No publication."
+            exit 1
+          fi
+      - name: Publish to the verified Instagram account
+        if: steps.final_gate.outcome == 'success' && steps.commit.outcome == 'success' && steps.reserve.outputs.key != ''
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}

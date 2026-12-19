@@ -5,6 +5,10 @@ card template, source-attributed captions, a duplicate-prevention ledger, and
 a free GitHub Actions deployment. There is no paid AI model or social-media
 scheduler dependency. This does not automate likes, follows, DMs or spam.
 
+## Emergency stop
+
+See [STOP AUTOASTRA](EMERGENCY_STOP.md). Set `.github/emergency-stop` to `true` to block publication even if the normal switch is on.
+
 ## What is ready versus what needs setup
 
 - The Python program, preview generator, scheduler and six local tests are included.
