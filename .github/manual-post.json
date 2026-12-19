@@ -1,12 +1,5 @@
 {
+  "mode": "scheduled_recovery",
   "date": "2026-12-19",
-  "slot": "10",
-  "item": {
-    "id": "ded804fe1bb476c1b9e33efa",
-    "title": "A light-year measures distance, not time",
-    "explanation": "Light travels for one year to cover one light-year. Astronomers use this unit when distances are too vast for practical kilometre measurements.",
-    "source": "NASA Science",
-    "category": "TECH EXPLAINED",
-    "link": "https://science.nasa.gov/exoplanets/what-is-a-light-year/"
-  }
+  "slot": "11"
 }
