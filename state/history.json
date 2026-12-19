@@ -15,7 +15,7 @@
     "media_id": "18104994974387172"
   },
   "2026-12-19:2": {
-    "status": "reserved",
+    "status": "published",
     "item": {
       "id": "automated-announcement-20261219",
       "title": "This post has been generated automatically and also posted automatically.",
@@ -25,6 +25,8 @@
       "custom_caption": "This post has been generated automatically and also posted automatically.\n\nCreated with GPT Astra and published by AutoAstraa. A live demonstration of our automated Instagram content workflow: the graphic was rendered and published by code, from a user-requested message.\n\nFollow Astra Universe as we explore AI, robotics and future technology.\n\n#AstraUniverse #GPTAstra #AutoAstraa #AIAutomation #FutureTech"
     },
     "file": "public/2026-12-19-2-automated-announcement-20261219.jpg",
-    "caption": "This post has been generated automatically and also posted automatically.\n\nCreated with GPT Astra and published by AutoAstraa. A live demonstration of our automated Instagram content workflow: the graphic was rendered and published by code, from a user-requested message.\n\nFollow Astra Universe as we explore AI, robotics and future technology.\n\n#AstraUniverse #GPTAstra #AutoAstraa #AIAutomation #FutureTech"
+    "caption": "This post has been generated automatically and also posted automatically.\n\nCreated with GPT Astra and published by AutoAstraa. A live demonstration of our automated Instagram content workflow: the graphic was rendered and published by code, from a user-requested message.\n\nFollow Astra Universe as we explore AI, robotics and future technology.\n\n#AstraUniverse #GPTAstra #AutoAstraa #AIAutomation #FutureTech",
+    "container_id": "17922574713559498",
+    "media_id": "18121895375081184"
   }
 }
