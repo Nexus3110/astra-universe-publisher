@@ -138,7 +138,7 @@
     "media_id": "17918888271480243"
   },
   "2026-12-20:2": {
-    "status": "reserved",
+    "status": "published",
     "item": {
       "topic": "SPACE & ASTRONOMY",
       "title": "How Hubble uses exploding stars to measure cosmic expansion",
@@ -162,6 +162,8 @@
       "id": "9a3eb062f009f4b94f98f1d9"
     },
     "file": "public/2026-12-20-2-9a3eb062f009f4b94f98f1d9.jpg",
-    "caption": "How Hubble uses exploding stars to measure cosmic expansion\n\nSource publication date: 2026-12-16\n\nWhat it is — On December 16, NASA released a Hubble image of supernova 2023ONO in galaxy ESO 480-G11. It is part of a program refining measurements of cosmic expansion.\n\nHow it works — Type Ia supernovae have calibrated intrinsic brightness. Comparing this with how faint they appear gives a distance estimate. Observing in several wavelength bands helps astronomers correct for dust that would otherwise dim the light.\n\nWhy it matters — More reliable distances improve estimates of the Hubble constant, an important measure of how fast the universe is expanding.\n\nExample — Hubble revisited the same galaxy once the explosion had faded. The later image helps isolate the light of the former supernova from its host galaxy.\n\nKey fact — The program is observing 100 supernovae across ultraviolet, visible and infrared wavelengths.\n\nSource: NASA Science\nhttps://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #Space #Astronomy #SpaceScience"
+    "caption": "How Hubble uses exploding stars to measure cosmic expansion\n\nSource publication date: 2026-12-16\n\nWhat it is — On December 16, NASA released a Hubble image of supernova 2023ONO in galaxy ESO 480-G11. It is part of a program refining measurements of cosmic expansion.\n\nHow it works — Type Ia supernovae have calibrated intrinsic brightness. Comparing this with how faint they appear gives a distance estimate. Observing in several wavelength bands helps astronomers correct for dust that would otherwise dim the light.\n\nWhy it matters — More reliable distances improve estimates of the Hubble constant, an important measure of how fast the universe is expanding.\n\nExample — Hubble revisited the same galaxy once the explosion had faded. The later image helps isolate the light of the former supernova from its host galaxy.\n\nKey fact — The program is observing 100 supernovae across ultraviolet, visible and infrared wavelengths.\n\nSource: NASA Science\nhttps://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #Space #Astronomy #SpaceScience",
+    "container_id": "17922666810559498",
+    "media_id": "17919623775484899"
   }
 }
