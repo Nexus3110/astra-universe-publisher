@@ -1,0 +1,358 @@
+"""ASTRA UNIVERSE: news cards, safety ledger, official Instagram publisher."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent
+CONFIG = ROOT / "config.json"
+HISTORY = ROOT / "state/history.json"
+PUBLIC = ROOT / "public"
+PREVIEW = ROOT / "preview"
+GRAPH_HOST = "https://graph.instagram.com"
+SCHEDULE = {"15 2 * * *": "1", "15 5 * * *": "2", "15 8 * * *": "3", "15 11 * * *": "4", "15 14 * * *": "5"}
+SLOTS = ("07:45", "10:45", "13:45", "16:45", "19:45")
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def write_json(path: Path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+def clean(s):
+    return re.sub(r"\s+", " ", html.unescape(s or "")).strip()
+
+def key_for(title):
+    normalized = re.sub(r"[^\w]+", " ", title.casefold()).strip()
+    return hashlib.sha256(normalized.encode()).hexdigest()[:24]
+
+def parse_date(value):
+    if not value:
+        return None
+    try:
+        result = parsedate_to_datetime(value)
+    except (ValueError, TypeError, OverflowError):
+        try:
+            result = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return result.replace(tzinfo=timezone.utc) if result.tzinfo is None else result.astimezone(timezone.utc)
+
+def kid(element, *names):
+    for child in element:
+        if child.tag.rsplit("}", 1)[-1] in names:
+            return child
+    return None
+
+def node_text(node, *names):
+    match = kid(node, *names)
+    return clean("".join(match.itertext())) if match is not None else ""
+
+def parse_feed(xml, source, now, freshness):
+    root = ET.fromstring(xml)
+    found = []
+    for entry in root.iter():
+        if entry.tag.rsplit("}", 1)[-1] not in ("item", "entry"):
+            continue
+        title = node_text(entry, "title")
+        link_elem = kid(entry, "link")
+        link = clean(link_elem.attrib.get("href") or link_elem.text) if link_elem is not None else ""
+        date = parse_date(node_text(entry, "pubDate", "published", "updated", "date"))
+        if not date or date < now - timedelta(days=freshness) or date > now + timedelta(days=1):
+            continue
+        if not title or len(title) > 240 or urllib.parse.urlsplit(link).scheme != "https":
+            continue
+        found.append({"id": key_for(title), "title": title, "source": source["name"], "category": source["category"], "link": link, "date": date.date().isoformat()})
+    return found
+
+def fetch_items(config):
+    items = []
+    now = datetime.now(timezone.utc)
+    for src in config["feeds"]:
+        try:
+            if urllib.parse.urlsplit(src["url"]).scheme != "https":
+                continue
+            req = urllib.request.Request(src["url"], headers={"User-Agent":"AstraUniversePublisher/1.0 (public RSS reader)"})
+            with urllib.request.urlopen(req, timeout=18) as response:
+                data = response.read(4_000_001)
+                if len(data) > 4_000_000:
+                    raise ValueError("Feed too large")
+            items.extend(parse_feed(data, src, now, config["freshness_days"]))
+        except (OSError, ValueError, ET.ParseError):
+            print(f"Feed unavailable: {src['name']}", file=sys.stderr)
+    return sorted(items, key=lambda x:x["date"], reverse=True)
+
+def evergreen():
+    return read_json(ROOT / "evergreen.json")
+
+def choose(items, history, day, slot):
+    seen = {r["item"]["id"] for r in history.values() if "item" in r}
+    existing_sources = {r["item"]["source"] for k,r in history.items() if k.startswith(day + ":") and "item" in r}
+    remaining = [x for x in items if x["id"] not in seen]
+    # Use a different editorial lane for each scheduled slot when possible.
+    preferred = {"1":"AI","2":"SPACE","3":"RESEARCH PREPRINT","4":"AI","5":"SPACE"}.get(slot)
+    def rank(x):
+        return (x["source"] not in existing_sources, x["category"] == preferred, x.get("date",""))
+    if remaining:
+        return max(remaining, key=rank)
+    return next((x for x in evergreen() if x["id"] not in seen), None)
+
+def font(size, bold=False):
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
+        "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf",
+    ]
+    for candidate in candidates:
+        try: return ImageFont.truetype(candidate, size)
+        except OSError: pass
+    return ImageFont.load_default(size=size)
+
+def wrap_text(draw, title, f, width):
+    words, lines, current = title.split(), [], ""
+    for word in words:
+        test = (current + " " + word).strip()
+        if draw.textlength(test, font=f) <= width:
+            current = test
+            continue
+        if current:
+            lines.append(current)
+        current = ""
+        for ch in word:
+            if current and draw.textlength(current + ch, font=f) > width:
+                lines.append(current)
+                current = ""
+            current += ch
+    if current: lines.append(current)
+    return lines
+
+def render(item, path, brand="ASTRA UNIVERSE"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img = Image.new("RGB", (1080, 1350), "#0B0D12")
+    d = ImageDraw.Draw(img)
+    accent = {"AI":"#88ABFF","SPACE":"#B7E2F6","RESEARCH PREPRINT":"#A9B6FF","TECH EXPLAINED":"#C7C6DF"}.get(item["category"], "#A7B5D6")
+    d.text((76, 68), brand, font=font(30, True), fill="#FFFFFF")
+    # Minimal orbit motif inspired by the Astra brand.
+    d.ellipse((864, 66, 1000, 124), outline=accent, width=3)
+    d.polygon([(922,48),(906,101),(937,101)], fill="#FFFFFF")
+    d.line((76, 153, 1004, 153), fill="#303640", width=2)
+    d.text((76, 225), item["category"], font=font(34, True), fill=accent)
+    selected = None
+    for size in range(94, 29, -2):
+        f = font(size, True)
+        lines = wrap_text(d, item["title"], f, 928)
+        spacing = int(size*1.30)
+        if len(lines)*spacing <= 670:
+            selected = (f, lines, spacing)
+            break
+    if selected is None:
+        raise ValueError("Headline does not fit")
+    f, lines, spacing = selected
+    y = 310 + max(0, (595-len(lines)*spacing)//2)
+    for line in lines:
+        d.text((76, y), line, font=f, fill="#F7F8FA")
+        y += spacing
+    d.line((76, 1062, 1004, 1062), fill="#303640", width=2)
+    source = "SOURCE  /  " + item["source"]
+    d.text((76, 1100), source, font=font(30, True), fill=accent)
+    subtitle = item.get("date") or "EVERGREEN EXPLAINER"
+    d.text((76, 1153), subtitle, font=font(28), fill="#B6BAC5")
+    d.text((76, 1257), "THE FUTURE, DECODED.", font=font(24), fill="#F7F8FA")
+    img.save(path, "JPEG", quality=89, optimize=True)
+    return path
+
+def caption(item):
+    if item.get("explanation"):
+        body = item["explanation"]
+    else:
+        body = f"From {item['source']} ({item['date']}): {item['title']}"
+        if item["category"] == "RESEARCH PREPRINT":
+            body += "\n\nResearch preprint: findings may not have completed peer review."
+        body += "\n\nRead the original source for details and context."
+    return (body + "\n\nSource: " + item["link"] + "\n\nFollow ASTRA UNIVERSE for AI, science and future technology.\n#AstraUniverse #Technology #Science #FutureTech")[:2100]
+
+def make_preview(config):
+    out = PREVIEW
+    out.mkdir(exist_ok=True)
+    posts = evergreen()[:5]
+    for i, item in enumerate(posts,1):
+        render(item, out / f"post-{i}.jpg",config["brand"])
+        (out / f"post-{i}.txt").write_text(caption(item),encoding="utf-8")
+    cards = "".join(f'<article><img src="post-{i}.jpg" alt="{html.escape(p["title"])}"><h3>{html.escape(p["title"])}</h3><p>{html.escape(caption(p)).replace(chr(10),"<br>")}</p></article>' for i,p in enumerate(posts,1))
+    (out/"index.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astra Universe · Preview</title><style>body{background:#0e1015;color:#f4f5f8;font:16px system-ui;margin:0}main{max-width:1200px;margin:auto;padding:32px}h1{letter-spacing:.04em}small{color:#92b0ff}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}article{border:1px solid #353943;background:#161923;border-radius:14px;overflow:hidden}img{width:100%;display:block}p,h3{margin:16px}p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}</style><main><small>DRY RUN · NO INSTAGRAM POSTING</small><h1>ASTRA UNIVERSE</h1><p>Five example posts. These are evergreen educational previews, not live news.</p><section>'+cards+'</section></main></html>',encoding="utf-8")
+    print(f"Created 5 preview posts in {out}")
+
+def local_day(config):
+    return datetime.now(ZoneInfo(config["timezone"])).date().isoformat()
+
+def prepare(config, slot):
+    history = read_json(HISTORY)
+    day = local_day(config)
+    run_key = f"{day}:{slot}"
+    if run_key in history:
+        print("Slot already reserved or published; skipping to prevent duplicates.")
+        return None
+    max_per_day = min(5,int(config["max_posts_per_day"]))
+    if sum(k.startswith(day+":") for k in history) >= max_per_day:
+        print("Daily cap reached; skipping.")
+        return None
+    item = choose(fetch_items(config), history, day, slot)
+    if not item:
+        print("No unique suitable content; skipping rather than fabricate or repeat.")
+        return None
+    filename = f"{day}-{slot}-{item['id']}.jpg"
+    render(item, PUBLIC/filename, config["brand"])
+    history[run_key] = {"status":"reserved","item":item,"file":f"public/{filename}","caption":caption(item)}
+    write_json(HISTORY,history)
+    print(run_key)
+    return run_key
+
+class GraphError(Exception):
+    pass
+
+class Graph:
+    def __init__(self, token, version):
+        if not token:
+            raise GraphError("Instagram token missing")
+        if not re.fullmatch(r"v\d+\.\d+", version):
+            raise GraphError("Invalid API version")
+        self.token = token
+        self.version = version
+    def call(self, method, path, params=None):
+        if not re.fullmatch(r"[A-Za-z0-9_/]+",path):
+            raise GraphError("Invalid endpoint")
+        url = f"{GRAPH_HOST}/{self.version}/{path}"
+        payload = urllib.parse.urlencode(params or {}).encode()
+        data = None
+        if method == "GET":
+            if payload: url += "?" + payload.decode()
+        else:
+            data = payload
+        request = urllib.request.Request(url, data=data, method=method, headers={"Authorization":"Bearer "+self.token,"Content-Type":"application/x-www-form-urlencoded"})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as e:
+            # Never log the full request, credentials, or an external response body.
+            try:
+                err = json.load(e).get("error",{})
+                code, subcode = int(err.get("code",0)), int(err.get("error_subcode",0))
+            except (ValueError, TypeError, AttributeError):
+                code, subcode = 0,0
+            raise GraphError(f"Meta HTTP {e.code}; error code {code}, subcode {subcode}.") from None
+        except (OSError, ValueError):
+            raise GraphError("Meta request failed or returned an invalid response.") from None
+
+    def publish(self, user_id, image_url, text, alt, ledger_callback):
+        result = self.call("POST",f"{user_id}/media",{"image_url":image_url,"caption":text,"alt_text":alt})
+        container = str(result.get("id",""))
+        if not container.isdigit():
+            raise GraphError("Meta did not return a valid container ID")
+        ledger_callback("container_created", container)
+        for attempt in range(5):
+            status = self.call("GET",container,{"fields":"status_code"}).get("status_code")
+            if status == "FINISHED": break
+            if status in ("ERROR","EXPIRED","PUBLISHED"):
+                raise GraphError(f"Unexpected container state: {status}")
+            if attempt < 4: time.sleep(60)
+        else:
+            raise GraphError("Container did not become ready in time")
+        ledger_callback("publishing",container)
+        result = self.call("POST",f"{user_id}/media_publish",{"creation_id":container})
+        media_id = str(result.get("id",""))
+        if not media_id.isdigit():
+            raise GraphError("Meta did not return a valid published media ID")
+        return media_id
+
+def publish_reserved(run_key, repo, sha):
+    history = read_json(HISTORY)
+    record = history.get(run_key)
+    if not record or record["status"] != "reserved":
+        raise GraphError("No fresh reservation to publish")
+    if os.environ.get("PUBLISH_ENABLED","").lower() != "true":
+        raise GraphError("Publishing is disabled")
+    token = os.environ.get("IG_ACCESS_TOKEN","")
+    user_id = os.environ.get("IG_USER_ID","")
+    expected = os.environ.get("IG_EXPECTED_USERNAME","").strip().lstrip("@").casefold()
+    if not user_id.isdigit() or not expected:
+        raise GraphError("Set account ID and expected Instagram username")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repo) or not re.fullmatch(r"[0-9a-f]{40}",sha):
+        raise GraphError("Invalid repository or revision")
+    graph = Graph(token,os.environ.get("META_API_VERSION") or "v27.0")
+    account = graph.call("GET",user_id,{"fields":"id,username"})
+    if str(account.get("id")) != user_id or str(account.get("username","")).casefold() != expected:
+        raise GraphError("Account identity mismatch; no post sent")
+    url = f"https://raw.githubusercontent.com/{repo}/{sha}/{record['file']}"
+    # Ensure the image is externally reachable, without sending Meta credentials to GitHub.
+    with urllib.request.urlopen(url, timeout=25) as response:
+        if response.read(2) != b"\xff\xd8":
+            raise GraphError("Public media URL does not return JPEG")
+    def event(status,container):
+        record.update(status=status,container_id=container)
+        write_json(HISTORY,history)
+    try:
+        media_id = graph.publish(user_id,url,record["caption"],record["item"]["title"],event)
+        record.update(status="published",media_id=media_id)
+        print("Published Instagram media ID:",media_id)
+    except Exception:
+        record["status"] = "needs_review"
+        print("Publish not confirmed; do not blindly retry the slot.",file=sys.stderr)
+        raise
+    finally:
+        write_json(HISTORY,history)
+
+def main():
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="command",required=True)
+    sub.add_parser("preview")
+    prep = sub.add_parser("prepare")
+    prep.add_argument("--slot",choices=list("12345"),required=True)
+    prep.add_argument("--github-output",action="store_true")
+    pub = sub.add_parser("publish")
+    pub.add_argument("--key",required=True)
+    pub.add_argument("--repo",required=True)
+    pub.add_argument("--sha",required=True)
+    check = sub.add_parser("check")
+    check.add_argument("--version",default=os.environ.get("META_API_VERSION") or "v27.0")
+    args = p.parse_args()
+    config = read_json(CONFIG)
+    if args.command == "preview":
+        make_preview(config)
+    elif args.command == "prepare":
+        key = prepare(config,args.slot)
+        if args.github_output:
+            with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out: out.write(f"key={key or ''}\n")
+    elif args.command == "publish":
+        publish_reserved(args.key,args.repo,args.sha)
+    else:
+        graph = Graph(os.environ.get("IG_ACCESS_TOKEN",""),args.version)
+        uid = os.environ.get("IG_USER_ID","")
+        if not uid.isdigit(): raise GraphError("IG_USER_ID must be numeric")
+        account = graph.call("GET",uid,{"fields":"id,username"})
+        print("Verified account:",account.get("username"),"ID:",account.get("id"))
+    return 0
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (GraphError,OSError,ValueError) as e:
+        print(f"Stopped: {e if isinstance(e,GraphError) else type(e).__name__}",file=sys.stderr)
+        sys.exit(1)

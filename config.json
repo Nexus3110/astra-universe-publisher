@@ -1,0 +1,13 @@
+{
+  "brand": "ASTRA UNIVERSE",
+  "timezone": "Asia/Kolkata",
+  "max_posts_per_day": 5,
+  "freshness_days": 21,
+  "feeds": [
+    {"name": "OpenAI", "category": "AI", "url": "https://openai.com/news/rss.xml"},
+    {"name": "NASA", "category": "SPACE", "url": "https://www.nasa.gov/news-release/feed/"},
+    {"name": "NASA CNEOS", "category": "SPACE", "url": "https://cneos.jpl.nasa.gov/feed/news.xml"},
+    {"name": "arXiv · AI", "category": "RESEARCH PREPRINT", "url": "https://rss.arxiv.org/rss/cs.AI"},
+    {"name": "arXiv · Robotics", "category": "RESEARCH PREPRINT", "url": "https://rss.arxiv.org/rss/cs.RO"}
+  ]
+}
