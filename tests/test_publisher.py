@@ -47,6 +47,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(events,[("container_created","123"),("publishing","123")])
         self.assertEqual([x.args[0:2] for x in call.call_args_list],[("POST","999/media"),("GET","123"),("POST","999/media_publish")])
 
+    def test_reel_graph_two_step(self):
+        g=p.Graph("test-token","v27.0")
+        with patch.object(g,"call",side_effect=[{"id":"123"},{"status_code":"FINISHED"},{"id":"456"}]) as call:
+            media=g.publish("999","https://example.org/a.mp4","caption","alt",lambda s,c:None,media_type="REELS")
+        self.assertEqual(media,"456")
+        self.assertEqual(call.call_args_list[0].args[2],{"video_url":"https://example.org/a.mp4","caption":"caption","media_type":"REELS","share_to_feed":"true"})
+
     def test_reservation_same_slot_and_cap(self):
         with tempfile.TemporaryDirectory() as temp:
             hist=Path(temp)/"history.json"; p.write_json(hist,{})

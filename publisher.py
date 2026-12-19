@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -265,8 +266,13 @@ def prepare(config, slot, manual=False):
     if not item:
         print("No unique suitable content; skipping rather than fabricate or repeat.")
         return None
-    filename = f"{day}-{slot}-{item['id']}.jpg"
-    render(item, PUBLIC/filename, config["brand"])
+    if manual and item.get("media_type") == "REELS":
+        from project_reel import render_reel
+        filename = f"{day}-{slot}-{item['id']}.mp4"
+        render_reel(PUBLIC/filename)
+    else:
+        filename = f"{day}-{slot}-{item['id']}.jpg"
+        render(item, PUBLIC/filename, config["brand"])
     history[run_key] = {"status":"reserved","item":item,"file":f"public/{filename}","caption":caption(item)}
     write_json(HISTORY,history)
     print(run_key)
@@ -317,8 +323,14 @@ class Graph:
         except (OSError, ValueError):
             raise GraphError("Meta request failed or returned an invalid response.") from None
 
-    def publish(self, user_id, image_url, text, alt, ledger_callback):
-        result = self.call("POST",f"{user_id}/media",{"image_url":image_url,"caption":text,"alt_text":alt})
+    def publish(self, user_id, image_url, text, alt, ledger_callback, media_type="IMAGE"):
+        if media_type == "REELS":
+            params = {"video_url":image_url,"caption":text,"media_type":"REELS","share_to_feed":"true"}
+        elif media_type == "IMAGE":
+            params = {"image_url":image_url,"caption":text,"alt_text":alt}
+        else:
+            raise GraphError("Unsupported media type")
+        result = self.call("POST",f"{user_id}/media",params)
         container = str(result.get("id",""))
         if not container.isdigit():
             raise GraphError("Meta did not return a valid container ID")
@@ -364,15 +376,27 @@ def publish_reserved(run_key, repo, sha):
     graph = Graph(token,os.environ.get("META_API_VERSION") or "v27.0")
     verify_account(graph, user_id, expected)
     url = f"https://raw.githubusercontent.com/{repo}/{sha}/{record['file']}"
-    # Ensure the image is externally reachable, without sending Meta credentials to GitHub.
+    # Verify public media format before passing the URL to Meta. No token is sent to GitHub.
+    media_type = record["item"].get("media_type","IMAGE")
     with urllib.request.urlopen(url, timeout=25) as response:
-        if response.read(2) != b"\xff\xd8":
+        prefix = response.read(12)
+        if media_type == "REELS":
+            if prefix[4:8] != b"ftyp":
+                raise GraphError("Public media URL does not return MP4")
+        elif prefix[:2] != b"\xff\xd8":
             raise GraphError("Public media URL does not return JPEG")
     def event(status,container):
         record.update(status=status,container_id=container)
         write_json(HISTORY,history)
+        # Recheck the remote emergency interlock again after media processing,
+        # especially for reels, whose container can take minutes to finish.
+        if status == "publishing" and os.environ.get("GITHUB_ACTIONS") == "true":
+            subprocess.run(["git","fetch","--no-tags","--depth=1","origin","refs/heads/main"],cwd=ROOT,check=True,timeout=25,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            gate = subprocess.check_output(["git","show","FETCH_HEAD:.github/emergency-stop"],cwd=ROOT,timeout=10,text=True).strip()
+            if gate != "false":
+                raise GraphError("Emergency stop active; no media published")
     try:
-        media_id = graph.publish(user_id,url,record["caption"],record["item"]["title"],event)
+        media_id = graph.publish(user_id,url,record["caption"],record["item"]["title"],event,media_type=media_type)
         record.update(status="published",media_id=media_id)
         print("Published Instagram media ID:",media_id)
     except Exception:

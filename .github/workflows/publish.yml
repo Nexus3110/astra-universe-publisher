@@ -89,6 +89,14 @@ jobs:
           python-version: '3.12'
       - if: steps.activation.outputs.enabled == 'true'
         run: pip install -r requirements.txt
+      - name: Ensure video encoder for manual Reel
+        if: steps.activation.outputs.enabled == 'true' && github.event_name == 'push'
+        run: |
+          KIND=$(python -c 'import json; print(json.load(open(".github/manual-post.json")).get("item",{}).get("media_type","IMAGE"))')
+          if [ "$KIND" = REELS ] && ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
       - name: Verify Instagram connection before reserving a slot
         if: steps.activation.outputs.enabled == 'true'
         env:
@@ -126,7 +134,7 @@ jobs:
           esac
           case "$SLOT" in 1|2|3|4|5|6|7|8|9|10|11|12) ;; *) exit 1 ;; esac
           echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
-      - name: Reserve unique content and create image
+      - name: Reserve unique content and create media
         if: steps.activation.outputs.enabled == 'true'
         id: reserve
         env:
@@ -138,7 +146,7 @@ jobs:
           else
             python publisher.py prepare --slot "$SLOT" --github-output
           fi
-      - name: Make image public and persist reservation BEFORE calling Meta
+      - name: Make media public and persist reservation BEFORE calling Meta
         id: commit
         if: steps.reserve.outputs.key != ''
         run: |
