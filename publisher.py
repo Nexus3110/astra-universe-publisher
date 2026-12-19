@@ -144,7 +144,39 @@ def wrap_text(draw, title, f, width):
     if current: lines.append(current)
     return lines
 
+def render_announcement(item, path, brand):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img = Image.new("RGB", (1080, 1350), "#090E18")
+    d = ImageDraw.Draw(img, "RGBA")
+    accent = "#82CFFF"
+    # Original constellation/orbit graphic, rendered from code.
+    for r in range(300, 40, -16):
+        opacity = max(15, 70 - r//6)
+        d.ellipse((540-r, 390-r, 540+r, 390+r), outline=(96,181,255,opacity), width=2)
+    d.ellipse((255, 311, 825, 469), outline=(130,207,255,140), width=3)
+    d.polygon([(540,220),(450,476),(540,421),(630,476)],fill=(242,247,255,255))
+    d.ellipse((728, 347, 742, 361),fill=(146,218,255,255))
+    d.text((74,63),brand,font=font(30,True),fill="#FFFFFF")
+    d.text((1006,74),"AUTOMATION",font=font(24,True),fill=accent,anchor="ra")
+    d.line((74,135,1006,135),fill="#283953",width=2)
+    for size in range(74,39,-2):
+        f = font(size,True)
+        lines = wrap_text(d,item["title"],f,930)
+        leading=int(size*1.24)
+        if len(lines)*leading < 455: break
+    y=660
+    for line in lines:
+        d.text((74,y),line,font=f,fill="#F7F8FE");y+=leading
+    d.line((74,1180,1006,1180),fill="#283953",width=2)
+    d.text((74,1201),"Created with GPT Astra",font=font(31,True),fill=accent)
+    d.text((74,1250),"Published by AutoAstraa",font=font(26),fill="#B6C4D9")
+    d.text((1006,1280),"@astraa.universe",font=font(23,True),fill=accent,anchor="ra")
+    img.save(path,"JPEG",quality=91,optimize=True)
+    return path
+
 def render(item, path, brand="ASTRA UNIVERSE"):
+    if item.get("category") == "AUTOMATION" and item.get("custom_caption"):
+        return render_announcement(item,path,brand)
     path.parent.mkdir(parents=True, exist_ok=True)
     img = Image.new("RGB", (1080, 1350), "#0B0D12")
     d = ImageDraw.Draw(img)
@@ -180,6 +212,8 @@ def render(item, path, brand="ASTRA UNIVERSE"):
     return path
 
 def caption(item):
+    if item.get('custom_caption'):
+        return item['custom_caption'][:2100]
     if item.get("explanation"):
         body = item["explanation"]
     else:
@@ -203,7 +237,7 @@ def make_preview(config):
 def local_day(config):
     return datetime.now(ZoneInfo(config["timezone"])).date().isoformat()
 
-def prepare(config, slot):
+def prepare(config, slot, manual=False):
     history = read_json(HISTORY)
     day = local_day(config)
     run_key = f"{day}:{slot}"
@@ -214,7 +248,17 @@ def prepare(config, slot):
     if sum(k.startswith(day+":") for k in history) >= max_per_day:
         print("Daily cap reached; skipping.")
         return None
-    item = choose(fetch_items(config), history, day, slot)
+    if manual:
+        request = read_json(ROOT / ".github/manual-post.json")
+        if request.get("date") != day or str(request.get("slot")) != slot:
+            print("Manual request not scheduled for this date/slot; skipping.")
+            return None
+        item = request["item"]
+        if item["id"] in {r["item"]["id"] for r in history.values() if "item" in r}:
+            print("Manual announcement already processed; skipping.")
+            return None
+    else:
+        item = choose(fetch_items(config), history, day, slot)
     if not item:
         print("No unique suitable content; skipping rather than fabricate or repeat.")
         return None
@@ -342,6 +386,7 @@ def main():
     prep = sub.add_parser("prepare")
     prep.add_argument("--slot",choices=list("12345"),required=True)
     prep.add_argument("--github-output",action="store_true")
+    prep.add_argument("--manual",action="store_true")
     pub = sub.add_parser("publish")
     pub.add_argument("--key",required=True)
     pub.add_argument("--repo",required=True)
@@ -353,7 +398,7 @@ def main():
     if args.command == "preview":
         make_preview(config)
     elif args.command == "prepare":
-        key = prepare(config,args.slot)
+        key = prepare(config,args.slot,args.manual)
         if args.github_output:
             with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out: out.write(f"key={key or ''}\n")
     elif args.command == "publish":
