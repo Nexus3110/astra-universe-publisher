@@ -275,5 +275,163 @@
     "caption": "Revenue makes noise. Profit keeps the lights on.\n\nOriginal Astra Universe quote; not attributed to a public figure.\n\nAstra Universe original business reminder: a busy shop can still lose money. Sales revenue is only the starting point; expenses determine what remains.\n\nSubtract variable cost per unit from its selling price. The result contributes toward fixed costs such as rent. Dividing fixed costs by that contribution estimates the break-even quantity.\n\nKnowing your break-even point helps you compare pricing and realistic sales goals before spending more money on growth.\n\nIf a product sells for 500 and costs 300 per unit, its contribution is 200. Fixed costs of 10,000 require 50 sales to break even in this simplified example.\n\nBreak-even is the point where total revenue equals total costs. It is not a promise of profit.\n\nSource: Wikipedia\nhttps://en.wikipedia.org/wiki/Break-even_(economics)\n\nVisual credits (adapted crops):\nMetropolitan Museum of Art / John Carlin (CC0, cropped): https://commons.wikimedia.org/wiki/File:Account_Book_Ledger_MET_DP214206.jpg https://creativecommons.org/publicdomain/zero/1.0/\n\nDiscover more with @astraa.universe.\n#AstraUniverse #BusinessMindset #Entrepreneurship #BusinessLessons",
     "container_id": "17922740499559498",
     "media_id": "17940279474410280"
+  },
+  "2026-12-20:9": {
+    "status": "reserved",
+    "item": {
+      "topic": "INTERESTING FACTS",
+      "category": "MYTHOLOGY",
+      "title": "Samudra Manthan: why was the cosmic ocean churned?",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Samudra_Manthana",
+      "what": "In Hindu sacred narratives, the devas and asuras agreed to churn a cosmic ocean to obtain amrita, the nectar believed to bestow immortality.",
+      "how": "They placed Mount Mandara in the Ocean of Milk and wound the serpent Vasuki around it. Pulling the serpent back and forth turned the mountain. Vishnu as Kurma supported it.",
+      "why": "The two groups sought immortality. The tradition also tells how Shiva protected the worlds by swallowing the poison that appeared during the churning.",
+      "example": "Imagine turning a giant churning rod with a rope, anchored on a stable base. This is a symbolic way to understand the action described in the tale.",
+      "fact": "Dhanvantari emerges with the vessel of amrita. The lists of other treasures differ between traditional accounts; this is a mythological narrative.",
+      "beats": [
+        "Why did devas and asuras churn a cosmic ocean?",
+        "Both groups wanted amrita, the nectar of immortality.",
+        "Mount Mandara served as the rod; Vasuki as the rope.",
+        "Vishnu in the form of Kurma supported the mountain.",
+        "Shiva took the poison; Dhanvantari brought amrita.",
+        "The traditional tale describes both dangers and treasures."
+      ],
+      "visuals": [
+        {
+          "file": "Samudramanthan.jpg",
+          "credit": "Unknown artist / British Museum",
+          "license": "PD",
+          "description": "Circa 1800 Samudra Manthan painting"
+        },
+        {
+          "file": "The churning of the ocean of milk Wellcome V0050541.jpg",
+          "credit": "Wellcome Library, London",
+          "license": "CC BY 4.0",
+          "description": "1672 engraving of Samudra Manthan"
+        }
+      ],
+      "story": {
+        "hook": "Why did gods and asuras churn an ocean in Hindu tradition?",
+        "what": "Samudra Manthan tells how the devas and asuras joined forces to seek amrita, the nectar of immortality.",
+        "where": "The story is set in the cosmic Ocean of Milk, with Mount Mandara as the churning rod.",
+        "when": "When the mountain began sinking, Vishnu took the form of Kurma, a turtle, to hold it up.",
+        "how": "They coiled Vasuki around the mountain and pulled alternately, turning it like an enormous churn.",
+        "why": "Shiva took the poison to protect the worlds. Later, Dhanvantari emerged holding the nectar.",
+        "takeaway": "The competing groups sought immortality, but this sacred story remembers both nectar and poison."
+      },
+      "flow": [
+        "Mandara and Vasuki",
+        "Kurma supports",
+        "Ocean yields amrita"
+      ],
+      "diagram": "samudra",
+      "motion": [
+        {
+          "kind": "reveal",
+          "actors": [
+            {
+              "label": "Cosmic ocean",
+              "icon": "water"
+            },
+            {
+              "label": "Mount Mandara",
+              "icon": "mountain"
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "actors": [
+            {
+              "label": "Devas and asuras",
+              "icon": "human"
+            },
+            {
+              "label": "Quest for amrita",
+              "icon": "object"
+            }
+          ]
+        },
+        {
+          "kind": "compare",
+          "actors": [
+            {
+              "label": "Ocean of Milk",
+              "icon": "water"
+            },
+            {
+              "label": "Mount Mandara",
+              "icon": "mountain"
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "actors": [
+            {
+              "label": "Sinking mountain",
+              "icon": "mountain"
+            },
+            {
+              "label": "Kurma supports",
+              "icon": "animal"
+            }
+          ]
+        },
+        {
+          "kind": "transfer",
+          "actors": [
+            {
+              "label": "Vasuki",
+              "icon": "animal"
+            },
+            {
+              "label": "Alternating pulls",
+              "icon": "gear"
+            },
+            {
+              "label": "Ocean churns",
+              "icon": "wave"
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "actors": [
+            {
+              "label": "Halahala poison",
+              "icon": "object"
+            },
+            {
+              "label": "Shiva protects",
+              "icon": "human"
+            },
+            {
+              "label": "Amrita appears",
+              "icon": "object"
+            }
+          ]
+        },
+        {
+          "kind": "compare",
+          "actors": [
+            {
+              "label": "Poison",
+              "icon": "object"
+            },
+            {
+              "label": "Amrita",
+              "icon": "object"
+            }
+          ]
+        }
+      ],
+      "media_type": "REELS",
+      "id": "f9efeeb006152a8c69fc4a54",
+      "explanation": "In Hindu sacred narratives, the devas and asuras agreed to churn a cosmic ocean to obtain amrita, the nectar believed to bestow immortality."
+    },
+    "file": "public/2026-12-20-9-f9efeeb006152a8c69fc4a54.mp4",
+    "caption": "Samudra Manthan: why was the cosmic ocean churned?\n\nA traditional sacred narrative, not a verified historical event.\n\nWhat? Samudra Manthan tells how the devas and asuras joined forces to seek amrita, the nectar of immortality.\n\nWhere? The story is set in the cosmic Ocean of Milk, with Mount Mandara as the churning rod.\n\nWhen? When the mountain began sinking, Vishnu took the form of Kurma, a turtle, to hold it up.\n\nHow? They coiled Vasuki around the mountain and pulled alternately, turning it like an enormous churn.\n\nWhy? Shiva took the poison to protect the worlds. Later, Dhanvantari emerged holding the nectar.\n\nKey takeaway: The competing groups sought immortality, but this sacred story remembers both nectar and poison.\n\nMusic: 3 am West End — statusq (CC0, excerpt) https://commons.wikimedia.org/wiki/File:Statusq_-_3_am_West_End.opus\n\nNarration: AI-generated English voice (Kokoro Heart). Illustrations are conceptual, not to scale.\n\nSource: Wikipedia\nhttps://en.wikipedia.org/wiki/Samudra_Manthana\n\nVisual references (used for research; original animation):\nUnknown artist / British Museum — Circa 1800 Samudra Manthan painting\nWellcome Library, London — 1672 engraving of Samudra Manthan\n\nDiscover more with @astraa.universe.\n#AstraUniverse #HinduMythology #IndianMythology #SamudraManthan"
   }
 }
