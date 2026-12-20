@@ -1,112 +1,17 @@
 {
   "brand": "ASTRA UNIVERSE",
   "timezone": "Asia/Kolkata",
-  "max_posts_per_day": 12,
+  "launch_at": "2026-12-20T11:00:00+05:30",
+  "edition": "curiosity-v1",
+  "max_posts_per_day": 6,
   "freshness_days": 21,
-  "feeds": [
-    {
-      "name": "OpenAI",
-      "category": "AI",
-      "url": "https://openai.com/news/rss.xml",
-      "topic": "AI & ROBOTICS"
-    },
-    {
-      "name": "NASA",
-      "category": "SPACE",
-      "url": "https://www.nasa.gov/news-release/feed/",
-      "topic": "SPACE & ASTRONOMY"
-    },
-    {
-      "name": "NASA CNEOS",
-      "category": "SPACE",
-      "url": "https://cneos.jpl.nasa.gov/feed/news.xml",
-      "topic": "SPACE & ASTRONOMY"
-    },
-    {
-      "name": "arXiv · AI",
-      "category": "RESEARCH PREPRINT",
-      "url": "https://rss.arxiv.org/rss/cs.AI",
-      "topic": "AI & ROBOTICS"
-    },
-    {
-      "name": "arXiv · Robotics",
-      "category": "RESEARCH PREPRINT",
-      "url": "https://rss.arxiv.org/rss/cs.RO",
-      "topic": "AI & ROBOTICS"
-    },
-    {
-      "name": "arXiv · Astrophysics",
-      "topic": "SPACE & ASTRONOMY",
-      "category": "RESEARCH PREPRINT",
-      "url": "https://rss.arxiv.org/rss/astro-ph.EP"
-    },
-    {
-      "name": "arXiv · Galaxies",
-      "topic": "SPACE & ASTRONOMY",
-      "category": "RESEARCH PREPRINT",
-      "url": "https://rss.arxiv.org/rss/astro-ph.GA"
-    },
-    {
-      "name": "arXiv · Emerging tech",
-      "topic": "FUTURE TECH",
-      "category": "RESEARCH PREPRINT",
-      "url": "https://rss.arxiv.org/rss/cs.ET"
-    },
-    {
-      "name": "arXiv · Quantum",
-      "topic": "FUTURE TECH",
-      "category": "RESEARCH PREPRINT",
-      "url": "https://rss.arxiv.org/rss/quant-ph"
-    }
-  ],
+  "feeds": [],
   "slots": [
-    {
-      "topic": "AI & ROBOTICS",
-      "media_type": "IMAGE"
-    },
-    {
-      "topic": "SPACE & ASTRONOMY",
-      "media_type": "IMAGE"
-    },
-    {
-      "topic": "SPACE & ASTRONOMY",
-      "media_type": "REELS"
-    },
-    {
-      "topic": "AI & ROBOTICS",
-      "media_type": "IMAGE"
-    },
-    {
-      "topic": "AI & ROBOTICS",
-      "media_type": "REELS"
-    },
-    {
-      "topic": "SPACE & ASTRONOMY",
-      "media_type": "IMAGE"
-    },
-    {
-      "topic": "FUTURE TECH",
-      "media_type": "REELS"
-    },
-    {
-      "topic": "AI & ROBOTICS",
-      "media_type": "IMAGE"
-    },
-    {
-      "topic": "SPACE & ASTRONOMY",
-      "media_type": "REELS"
-    },
-    {
-      "topic": "SPACE & ASTRONOMY",
-      "media_type": "IMAGE"
-    },
-    {
-      "topic": "AI & ROBOTICS",
-      "media_type": "REELS"
-    },
-    {
-      "topic": "FUTURE TECH",
-      "media_type": "IMAGE"
-    }
+    {"id":"7","time":"11:00","topic":"MYSTERIES & HISTORY","media_type":"REELS"},
+    {"id":"8","time":"13:00","topic":"BUSINESS QUOTES","media_type":"IMAGE"},
+    {"id":"9","time":"16:00","topic":"INTERESTING FACTS","media_type":"REELS"},
+    {"id":"10","time":"18:00","topic":"EARTH & NATURE","media_type":"REELS"},
+    {"id":"11","time":"20:00","topic":"WHAT IF SCENARIOS","media_type":"REELS"},
+    {"id":"12","time":"22:00","topic":"PHILOSOPHY & MOTIVATION","media_type":"IMAGE"}
   ]
 }

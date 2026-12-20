@@ -1,247 +1,194 @@
 [
   {
-    "topic": "AI & ROBOTICS",
-    "title": "AI that learns from labeled examples",
-    "source": "IBM",
-    "link": "https://www.ibm.com/think/topics/supervised-learning",
-    "what": "Supervised learning trains a model on inputs paired with known answers. The model learns a relationship it can use to make predictions on new examples.",
-    "how": "During training, the algorithm compares its output with the known answer, then adjusts its parameters to reduce prediction error. A separate test set measures how well the model generalizes beyond training data.",
-    "why": "It enables automated recognition and prediction, but good results depend on representative data and evaluation under realistic conditions.",
-    "example": "A vision system can learn to distinguish acceptable products from defective ones using labeled images from a production line.",
-    "fact": "Classification predicts categories; regression predicts numerical values. Both can use supervised learning.",
-    "screen": [
-      "Train on examples with known answers.",
-      "Compare predictions with labels and adjust model parameters.",
-      "Test on unseen data before using the model in real work.",
-      "Classification gives a category; regression gives a number."
+    "topic": "MYSTERIES & HISTORY",
+    "category": "HISTORY",
+    "title": "How one broken stone unlocked ancient Egypt",
+    "source": "British Museum",
+    "link": "https://www.britishmuseum.org/sites/default/files/2022-10/Hieroglyphs_unlocking_ancient_Egypt_large_print_guide_The_British_Museum.pdf",
+    "what": "In 1799, workers uncovered a fragment of a stone monument near Rashid, Egypt. The inscription was a decree issued in 196 BCE, repeated in three different writing systems.",
+    "how": "Hieroglyphic, demotic and Greek scripts carried versions of the same decree. Because scholars could read ancient Greek, the repeated text supplied clues to the Egyptian scripts.",
+    "why": "Comparing names and signs helped researchers decipher hieroglyphs, opening a window into ancient Egyptian writing and records that had long puzzled scholars.",
+    "example": "Think of finding the same message written in a language you know and two you cannot read. The known version gives you a starting point, not an instant translation.",
+    "fact": "The Rosetta Stone was a fragment of a larger monument, not a complete dictionary of hieroglyphs.",
+    "beats": [
+      "One broken stone unlocked an ancient language.",
+      "1799: a fragment was found near Rashid, Egypt.",
+      "The same decree was carved in three scripts.",
+      "Scholars could read the Greek version.",
+      "Comparing names and signs gave clues to Egyptian writing.",
+      "A partial stone helped recover an entire written history."
     ],
-    "category": "TECH EXPLAINED",
-    "explanation": "Supervised learning trains a model on inputs paired with known answers. The model learns a relationship it can use to make predictions on new examples."
-  },
-  {
-    "topic": "SPACE & ASTRONOMY",
-    "title": "How a planet's shadow reveals its size",
-    "source": "NASA Science",
-    "link": "https://science.nasa.gov/exoplanets/whats-a-transit/",
-    "what": "A transit is an alignment in which an orbiting planet crosses the apparent face of its star from an observer's viewpoint. We can detect the planet even if it is too faint to photograph directly.",
-    "how": "A telescope measures stellar brightness over time. A passing planet blocks a small fraction of the star's light, producing a dip. Repeated dips reveal the orbital period, and the depth constrains the planet-to-star size ratio.",
-    "why": "Transit observations help researchers build an inventory of distant worlds and decide which ones deserve more detailed atmospheric measurements.",
-    "example": "If a roughly Sun-sized star dims by one percent during an idealized transit, the planet's apparent radius is about one tenth of the star's radius.",
-    "fact": "For a simple transit, the blocked fraction is approximately the square of the planet-to-star radius ratio.",
-    "screen": [
-      "A planet briefly blocks part of its star's light.",
-      "A repeated brightness dip reveals the orbital period.",
-      "The dip depth helps estimate the planet's size.",
-      "A 1% dip suggests a planet radius about 10% of the star's."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "A transit is an alignment in which an orbiting planet crosses the apparent face of its star from an observer's viewpoint. We can detect the planet even if it is too faint to photograph directly."
-  },
-  {
-    "topic": "AI & ROBOTICS",
-    "title": "Computer vision: how machines identify objects",
-    "source": "IBM",
-    "link": "https://www.ibm.com/think/topics/computer-vision",
-    "what": "Computer vision extracts information from images or video so that software can recognize objects, locate them or interpret a scene.",
-    "how": "An object detector processes camera frames and predicts regions likely to contain objects along with category labels. A robot can combine the detections with calibration and depth information to estimate where a target lies.",
-    "why": "Computer vision allows a robot or inspection system to respond to changing surroundings. Its reliability still depends on lighting, camera placement, training coverage and validation.",
-    "example": "In a factory, a camera can identify the position of a component moving along a conveyor before a robot attempts to pick it up.",
-    "fact": "Image classification labels an image; object detection adds the locations of the identified objects.",
-    "screen": [
-      "A camera supplies frames to a vision model.",
-      "Object detection returns labels and object locations.",
-      "Robots can use detections to guide inspection or picking.",
-      "Image classification labels an image; detection also locates objects."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "Computer vision extracts information from images or video so that software can recognize objects, locate them or interpret a scene."
-  },
-  {
-    "topic": "AI & ROBOTICS",
-    "title": "How robots learn decisions through reinforcement learning",
-    "source": "IBM",
-    "link": "https://www.ibm.com/think/topics/reinforcement-learning",
-    "what": "Reinforcement learning teaches an agent to choose actions that lead to a desired outcome across a sequence of decisions.",
-    "how": "The agent observes the current state, acts, receives feedback in the form of a reward, then updates its policy over repeated trials. The goal is to improve total reward over time.",
-    "why": "It is useful for problems in which the correct action depends on the situation and earlier decisions. A poorly designed reward can encourage unintended behavior, so testing is critical.",
-    "example": "A simulated mobile robot may earn rewards for reaching a goal and penalties for collisions before its behavior is tested carefully in the real world.",
-    "fact": "Unlike supervised learning, the training signal can be a reward after an action instead of a correct label for every input.",
-    "screen": [
-      "An agent observes, acts and receives reward feedback.",
-      "Repeated trials improve its action-selection policy.",
-      "Reward design must reflect the intended real-world outcome.",
-      "The aim is cumulative reward, not just an immediate reward."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "Reinforcement learning teaches an agent to choose actions that lead to a desired outcome across a sequence of decisions."
-  },
-  {
-    "topic": "SPACE & ASTRONOMY",
-    "title": "What actually happens at a black hole's event horizon?",
-    "source": "NASA Science",
-    "link": "https://science.nasa.gov/universe/black-holes/",
-    "what": "A black hole contains matter concentrated into such a small region that an event horizon forms. The horizon marks a boundary from which signals cannot reach faraway observers.",
-    "how": "Spacetime curvature near the black hole redirects possible paths of light and matter. Once inside the horizon, all future-directed escape paths lead inward. Outside it, surrounding gas can emit intense radiation.",
-    "why": "Studying black holes tests gravity in extreme conditions and helps astronomers understand how galaxies and compact objects evolve.",
-    "example": "Astronomers study the orbiting stars, hot material and distorted background light around a black hole even though the horizon itself does not shine.",
-    "fact": "The horizon is a boundary in spacetime, not a solid surface that an object collides with.",
-    "screen": [
-      "The event horizon is a one-way boundary in spacetime.",
-      "Inside it, light has no path back to distant space.",
-      "Surrounding gas and stellar orbits reveal the hidden object.",
-      "A black hole does not shine, but heated nearby gas can."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "A black hole contains matter concentrated into such a small region that an event horizon forms. The horizon marks a boundary from which signals cannot reach faraway observers."
-  },
-  {
-    "topic": "FUTURE TECH",
-    "title": "What edge computing changes inside a smart factory",
-    "source": "IBM",
-    "link": "https://www.ibm.com/think/topics/edge-computing",
-    "what": "Edge computing moves analysis and applications nearer to the devices that generate data. It complements cloud computing by handling time-sensitive work locally.",
-    "how": "A sensor or camera sends data to a nearby gateway or industrial computer. Local software processes the information, sends results to the control system and can forward selected measurements or summaries to the cloud.",
-    "why": "Reducing network round trips can improve response time and limit bandwidth use. Critical control must still be engineered for safe behavior if the network or edge computer fails.",
-    "example": "A local vision computer can inspect a product and signal a PLC to reject it while a remote dashboard receives aggregated defect statistics.",
-    "fact": "Edge computing describes where processing happens; edge AI is machine-learning inference running at that location.",
-    "screen": [
-      "Process machine data near the source.",
-      "Local software analyzes readings and forwards selected results.",
-      "Shorter data paths can reduce latency and network traffic.",
-      "Edge AI runs AI inference at the edge."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "Edge computing moves analysis and applications nearer to the devices that generate data. It complements cloud computing by handling time-sensitive work locally."
-  },
-  {
-    "topic": "SPACE & ASTRONOMY",
-    "title": "How telescopes read a distant planet's atmosphere",
-    "source": "NASA Science",
-    "link": "https://science.nasa.gov/exoplanets/how-we-find-and-characterize/",
-    "what": "Transit spectroscopy is a way to explore an exoplanet's atmosphere by analyzing starlight during its passage across the star.",
-    "how": "A little of the star's light travels through the planet's atmosphere. Molecules absorb certain wavelengths more strongly than others. Comparing spectra before and during the transit reveals wavelength-dependent differences.",
-    "why": "The resulting spectrum can constrain what chemicals may be present and help scientists investigate atmospheric conditions. A detection alone does not establish that the planet supports life.",
-    "example": "A spectrograph aboard the James Webb Space Telescope can separate the arriving light into wavelengths so that astronomers can compare the signatures with atmospheric models.",
-    "fact": "Different gases have characteristic absorption patterns, similar to fingerprints in a spectrum.",
-    "screen": [
-      "Some starlight filters through a planet's atmosphere.",
-      "Different molecules absorb different wavelengths.",
-      "Spectroscopic patterns help identify possible atmospheric gases.",
-      "A molecule detection does not prove that life exists."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "Transit spectroscopy is a way to explore an exoplanet's atmosphere by analyzing starlight during its passage across the star."
-  },
-  {
-    "topic": "SPACE & ASTRONOMY",
-    "title": "Why looking far into space means looking back in time",
-    "source": "NASA Science",
-    "link": "https://science.nasa.gov/exoplanets/what-is-a-light-year/",
-    "what": "Light travels at a finite speed, so an astronomical image records radiation emitted in the past. A light-year is the distance light travels in a year.",
-    "how": "At cosmic distances, light may take years or millions of years to reach a telescope. Astronomers use light-years as a convenient distance unit rather than enormous values in kilometres.",
-    "why": "This makes distant observations a way to study earlier stages of cosmic evolution, while nearby objects reveal more recent conditions.",
-    "example": "For a star roughly 10 light-years away, the light reaching us today left the star about 10 years ago.",
-    "fact": "A light-year is approximately 9.46 trillion kilometres in a vacuum.",
-    "screen": [
-      "Light needs time to cross space.",
-      "A telescope receives light emitted earlier in the object's history.",
-      "Distant observations can reveal earlier stages of the universe.",
-      "One light-year equals about 9.46 trillion kilometres."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "Light travels at a finite speed, so an astronomical image records radiation emitted in the past. A light-year is the distance light travels in a year."
-  },
-  {
-    "topic": "AI & ROBOTICS",
-    "title": "Training AI versus using it: what changes?",
-    "source": "IBM",
-    "link": "https://www.ibm.com/think/topics/supervised-learning",
-    "what": "Training and inference describe two different stages of an AI model's life. Training adjusts internal parameters; inference uses the learned parameters to produce an output from new data.",
-    "how": "During training, examples and target outputs help guide parameter updates. During inference, a new input moves through the trained model to obtain a prediction without the usual training updates.",
-    "why": "Separating these stages helps engineers select hardware and plan deployment. Machine performance in production needs independent testing because real-world conditions may differ from training.",
-    "example": "A visual inspection model can be trained on archived images and then deployed on a factory computer to classify fresh images from a camera.",
-    "fact": "A model may behave differently when it receives images unlike its training examples. Monitoring and tests help reveal this.",
-    "screen": [
-      "Training changes model parameters using data.",
-      "Inference applies learned parameters to new inputs.",
-      "Deployment requires testing under real operating conditions.",
-      "Good training accuracy alone does not guarantee production accuracy."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "Training and inference describe two different stages of an AI model's life. Training adjusts internal parameters; inference uses the learned parameters to produce an output from new data."
-  },
-  {
-    "topic": "FUTURE TECH",
-    "title": "Digital twins: a virtual model connected to a real machine",
-    "source": "IBM",
-    "link": "https://www.ibm.com/think/topics/digital-twin",
-    "what": "A digital twin links a virtual representation of an asset or process with observations from the physical system. It can model the machine's behavior and changing condition.",
-    "how": "Sensors measure variables such as vibration, pressure or temperature. A data pipeline updates the digital representation, and analytics or simulation can compare measured behavior with expected behavior.",
-    "why": "Engineers can explore operating scenarios, identify unusual patterns and plan maintenance before making changes to an actual asset. Results depend on model quality and sensor data.",
-    "example": "A pump twin could combine flow, discharge pressure and motor measurements to estimate performance and investigate why efficiency has changed.",
-    "fact": "A digital twin is distinguished by its connection to real-world data; a standalone 3D drawing has no such link.",
-    "screen": [
-      "A real machine provides sensor measurements.",
-      "Data keeps its virtual model synchronized.",
-      "Simulations and analytics help engineers evaluate scenarios.",
-      "A digital twin is more than a static 3D drawing."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "A digital twin links a virtual representation of an asset or process with observations from the physical system. It can model the machine's behavior and changing condition."
-  },
-  {
-    "topic": "FUTURE TECH",
-    "title": "How magnetic fusion aims to turn plasma into usable energy",
-    "source": "US Department of Energy",
-    "link": "https://www.energy.gov/science/doe-explainstokamaks",
-    "what": "Fusion joins light atomic nuclei and releases energy. A tokamak is a research machine that uses magnetic fields to confine an extremely hot ionized gas called plasma.",
-    "how": "Coils shape magnetic fields around a ring-shaped chamber. Charged particles follow the magnetic field, helping keep hot plasma away from the chamber walls as researchers study conditions favorable for nuclear fusion.",
-    "why": "Future fusion power systems would need to sustain reactions and convert released energy into useful electricity reliably. Confinement, heat extraction and materials are major research challenges.",
-    "example": "A tokamak experiment can adjust coil currents to shape and stabilize the plasma during a controlled discharge.",
-    "fact": "A tokamak confines electrically charged plasma using magnetic fields rather than a solid container touching the hottest plasma.",
-    "screen": [
-      "Fusion joins light nuclei and releases energy.",
-      "Magnetic coils confine charged plasma in a ring-shaped chamber.",
-      "The goal is reliable energy generation, still an engineering challenge.",
-      "A tokamak uses magnetic confinement to keep hot plasma controlled."
-    ],
-    "category": "TECH EXPLAINED",
-    "explanation": "Fusion joins light atomic nuclei and releases energy. A tokamak is a research machine that uses magnetic fields to confine an extremely hot ionized gas called plasma."
-  },
-  {
-    "topic": "AI & ROBOTICS",
-    "title": "Robots that learn in simulation before entering a factory",
-    "source": "IBM",
-    "link": "https://www.ibm.com/think/topics/reinforcement-learning",
-    "category": "TECH EXPLAINED",
-    "what": "Simulation provides a virtual environment for testing robot behavior before deployment. A learning agent can practice tasks there without repeatedly placing a physical machine at risk.",
-    "how": "A simulation represents the robot, its sensors and objects around it. The agent takes actions and observes the resulting states and rewards. Engineers can vary modeled conditions and later validate the trained behavior in the actual system.",
-    "why": "Virtual trials can make experimentation safer and more flexible, but a simulation inevitably simplifies reality. The transfer to a physical machine must be tested under controlled conditions.",
-    "example": "A simulated picking robot can explore different gripping approaches before an engineer evaluates the chosen strategy on a real robot at controlled speed.",
-    "fact": "Differences between the simulated environment and the real world can cause a trained policy to perform differently after deployment.",
-    "screen": [
-      "Train or test robot behavior in a virtual environment.",
-      "The agent observes simulated states, actions and rewards.",
-      "Simulation supports controlled experiments before real trials.",
-      "Real-world validation is essential because models simplify reality."
+    "visuals": [
+      {
+        "file": "Rosetta stone.jpg",
+        "credit": "Matija Podhraški",
+        "license": "PD",
+        "description": "Rosetta Stone"
+      },
+      {
+        "file": "Rosetta-stone-display-in-1985.jpg",
+        "credit": "RickDikeman",
+        "license": "CC0",
+        "description": "Museum display, 1985"
+      }
     ]
   },
   {
-    "topic": "SPACE & ASTRONOMY",
-    "title": "How gravity can turn a star into a cosmic magnifying glass",
+    "topic": "BUSINESS QUOTES",
+    "category": "ORIGINAL QUOTE",
+    "title": "Revenue makes noise. Profit keeps the lights on.",
+    "source": "U.S. Small Business Administration",
+    "link": "https://www.sba.gov/counseling/plan-your-business/break-even-point-calculator/",
+    "what": "Astra Universe original business reminder: a busy shop can still lose money. Sales revenue is only the starting point; expenses determine what remains.",
+    "how": "Subtract variable cost per unit from its selling price. The result contributes toward fixed costs such as rent. Dividing fixed costs by that contribution estimates the break-even quantity.",
+    "why": "Knowing your break-even point helps you compare pricing and realistic sales goals before spending more money on growth.",
+    "example": "If a product sells for 500 and costs 300 per unit, its contribution is 200. Fixed costs of 10,000 require 50 sales to break even in this simplified example.",
+    "fact": "Break-even is the point where total revenue equals total costs. It is not a promise of profit.",
+    "beats": [
+      "Revenue makes noise. Profit keeps the lights on.",
+      "Revenue alone does not show profitability.",
+      "Price minus variable cost = contribution per sale.",
+      "Fixed costs divided by contribution = break-even units.",
+      "Example: 10,000 fixed costs / 200 contribution = 50 sales.",
+      "An original Astra Universe reminder: know your numbers."
+    ],
+    "visuals": [
+      {
+        "file": "Account Book Ledger MET DP214206.jpg",
+        "credit": "Metropolitan Museum of Art / John Carlin",
+        "license": "CC0",
+        "description": "Historic account ledger"
+      }
+    ]
+  },
+  {
+    "topic": "INTERESTING FACTS",
+    "category": "FACT",
+    "title": "Why does a tiny onion make your eyes cry?",
+    "source": "Library of Congress",
+    "link": "https://www.loc.gov/everyday-mysteries/browse-all-questions/item/why-does-chopping-an-onion-make-you-cry/",
+    "what": "Cutting an onion damages its cells, setting off chemical reactions. An unstable irritant is released into the air and can reach the surface of your eyes.",
+    "how": "The enzyme lachrymatory-factor synthase is involved in producing syn-propanethial-S-oxide, the volatile compound associated with onion tears. The irritant stimulates tear production.",
+    "why": "Tears are part of the body's response to irritation. They help wash away substances that reach the eye, even when a person is not experiencing sadness.",
+    "example": "When you slice through an onion, the exposed layers release more of the reactive compounds. Your eyes can begin tearing even before anything touches them.",
+    "fact": "The tearing compound is a product of chemical reactions triggered by cutting onion tissue, rather than the onion's ordinary smell alone.",
+    "beats": [
+      "Why can a small onion make you cry?",
+      "Slicing an onion breaks open its cells.",
+      "That starts a chemical reaction.",
+      "A volatile irritant travels through the air.",
+      "Your eyes respond by producing tears.",
+      "Those tears are a protective response, not an emotion."
+    ],
+    "visuals": [
+      {
+        "file": "Onion slice1.jpg",
+        "credit": "ゴスロリ",
+        "license": "CC0",
+        "description": "Onion cross section"
+      },
+      {
+        "file": "Red onion closeup 1.jpeg",
+        "credit": "Roland Geider",
+        "license": "PD",
+        "description": "Red onion slices"
+      }
+    ]
+  },
+  {
+    "topic": "EARTH & NATURE",
+    "category": "NATURE",
+    "title": "The ocean creatures that create their own light",
+    "source": "NOAA Ocean Exploration",
+    "link": "https://oceanexplorer.noaa.gov/ocean-fact/bioluminescence/",
+    "what": "Bioluminescence is light produced by living organisms through a chemical reaction. It is widespread among marine animals, especially in the dark layers of the ocean.",
+    "how": "An enzyme and a light-producing substance participate in the reaction. Blue light is common because it travels relatively well through seawater, although other colors occur.",
+    "why": "In the deep ocean, producing light may help an organism find prey, signal to another animal or evade predators. Not every use is understood by scientists.",
+    "example": "Some luminous organisms give off flashes that can distract an attacker, while others use light to attract potential prey or communicate.",
+    "fact": "NOAA estimates that around 80 percent of animals living in the 200 to 1,000 meter open-ocean zone can produce light.",
+    "beats": [
+      "In the dark ocean, some animals carry their own light.",
+      "This is bioluminescence: light made by living organisms.",
+      "A chemical reaction releases energy as light.",
+      "Blue light travels especially well through ocean water.",
+      "Glowing may help animals find prey or escape danger.",
+      "Much about the evolution of living light remains unknown."
+    ],
+    "visuals": [
+      {
+        "file": "Expl2285 - Flickr - NOAA Photo Library.jpg",
+        "credit": "NOAA / Lost City 2005 Expedition",
+        "license": "CC BY 2.0",
+        "description": "Bioluminescent deep-sea jellyfish"
+      },
+      {
+        "file": "Bioluminescent dinoflagellates.jpg",
+        "credit": "catalano82",
+        "license": "CC BY 2.0",
+        "description": "Bioluminescent waves"
+      }
+    ]
+  },
+  {
+    "topic": "WHAT IF SCENARIOS",
+    "category": "HYPOTHETICAL",
+    "title": "What if Earth had never had a Moon?",
     "source": "NASA Science",
-    "link": "https://science.nasa.gov/exoplanets/how-we-find-and-characterize/",
-    "category": "TECH EXPLAINED",
-    "what": "Gravitational microlensing occurs when a massive foreground object passes near the line of sight to a more distant star. The foreground object's gravity changes how the background light travels.",
-    "how": "The curvature of spacetime bends light around the foreground object. During a favorable alignment, the distant star temporarily appears brighter. A planet orbiting the foreground star can add a characteristic deviation to the brightening pattern.",
-    "why": "Microlensing provides another way to detect planets, including systems that may be difficult to observe through transits. Its rare alignment events can be challenging to follow up.",
-    "example": "Astronomers monitor many distant stars and look for a temporary rise in brightness followed by a return to normal, then model any extra features in the light curve.",
-    "fact": "Microlensing measures changes in background starlight produced by gravity; it does not require seeing the planet itself.",
-    "screen": [
-      "A foreground mass bends light from a distant star.",
-      "A favorable alignment briefly magnifies the background star.",
-      "Extra deviations can reveal a planet around the foreground star.",
-      "A planet can be found without directly photographing it."
+    "link": "https://science.nasa.gov/moon/top-moon-questions/",
+    "what": "Imagine an Earth that evolved without its Moon. This is a hypothetical comparison, not a prediction that our Moon will disappear.",
+    "how": "The Moon's gravitational influence is important to ocean tides and helps stabilize Earth's axial tilt. Without that influence, the planet's long-term behavior could be different.",
+    "why": "Axial tilt affects seasonal sunlight and climate patterns. A different tide regime would also change conditions in many coastal environments, with uncertain consequences over geological time.",
+    "example": "The Sun also exerts a tidal influence, so a Moon-less Earth would not necessarily have completely still oceans or no tides at all.",
+    "fact": "NASA identifies the Moon as an important stabilizing influence on Earth's axis and a major contributor to ocean tides.",
+    "beats": [
+      "Imagine Earth without its Moon.",
+      "The Moon's gravity contributes to ocean tides.",
+      "The Sun also causes tides, so tides would not vanish.",
+      "The Moon helps stabilize Earth's axial tilt.",
+      "Without it, long-term climate patterns could differ.",
+      "This is a thought experiment, not a forecast."
+    ],
+    "visuals": [
+      {
+        "file": "2015- Moon crosses Earth (EPIC-DSCOVR).jpg",
+        "credit": "NASA / DSCOVR",
+        "license": "PD",
+        "description": "Moon passing in front of Earth"
+      },
+      {
+        "file": "Moon (opo9914d).jpg",
+        "credit": "NASA / ESA",
+        "license": "PD",
+        "description": "The Moon"
+      }
+    ]
+  },
+  {
+    "topic": "PHILOSOPHY & MOTIVATION",
+    "category": "PHILOSOPHY",
+    "title": "Spend your energy on what you can control.",
+    "source": "Epictetus, Enchiridion (MIT Classics)",
+    "link": "https://classics.mit.edu/Epictetus/epicench.html",
+    "what": "A practical Stoic idea from the opening of Epictetus' Enchiridion is to distinguish what depends on our own choices from outcomes beyond our control.",
+    "how": "Instead of demanding that another person react a certain way, pay attention to your own judgments, decisions and actions. This is a philosophical practice, not a guarantee of happiness.",
+    "why": "The distinction can help direct effort toward useful actions while recognizing that outcomes may involve luck, other people and circumstances.",
+    "example": "If you are preparing for an interview, you can practice your answers and arrive on time. You cannot determine the final hiring decision.",
+    "fact": "Epictetus distinguishes personal judgments and actions from external circumstances. The headline is our paraphrase, not a direct quotation.",
+    "beats": [
+      "Spend your energy on what you can control.",
+      "Epictetus separated choices from circumstances.",
+      "Your preparation and response are your actions.",
+      "Other people's reactions are not yours to command.",
+      "Prepare well for the interview; accept its uncertain outcome.",
+      "A paraphrase of Stoic philosophy, not a direct quotation."
+    ],
+    "visuals": [
+      {
+        "file": "Cloug gusts in mountain.jpg",
+        "credit": "Amolmore8999",
+        "license": "CC0",
+        "description": "Sunlit mountain and mist"
+      }
     ]
   }
 ]

@@ -4,20 +4,20 @@ on:
     branches: [main]
     paths: ['.github/publisher-enabled', '.github/manual-post.json']
   schedule:
-    # Fixed IST slots at even-hour :45. Five backup checks per two-hour slot.
-    - cron: '15,35,55 * * * *'
+    # At :00 IST with checks every 20 minutes; scheduler selects only permitted daily slots.
+    - cron: '10,30,50 * * * *'
   workflow_dispatch:
     inputs:
       live:
-        description: 'Actually publish one post? Leave off for five preview cards.'
+        description: 'Actually publish one post? Leave off for six preview cards.'
         type: boolean
         required: true
         default: false
       slot:
         description: 'Daily slot (duplicate slots are skipped)'
         type: choice
-        options: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']
-        default: '1'
+        options: ['7', '8', '9', '10', '11', '12']
+        default: '7'
 
 concurrency:
   group: astra-publisher-${{ github.repository }}
@@ -39,7 +39,7 @@ jobs:
       - run: python publisher.py preview
       - uses: actions/upload-artifact@v4
         with:
-          name: astra-five-post-preview
+          name: astra-six-post-preview
           path: preview/
           retention-days: 7
 
@@ -67,7 +67,7 @@ jobs:
             echo "Emergency stop active. No publication."
             exit 0
           fi
-          if [ "$OVERRIDE" = true ] || { [ -z "$OVERRIDE" ] && [ "$(cat .github/publisher-enabled 2>/dev/null)" = true ]; }; then
+          if [ "$(cat .github/publisher-enabled 2>/dev/null)" = true ] && { [ -z "$OVERRIDE" ] || [ "$OVERRIDE" = true ]; }; then
             ENABLED=true
           fi
           echo "enabled=$ENABLED" >> "$GITHUB_OUTPUT"
@@ -87,13 +87,13 @@ jobs:
               python3 scheduler.py --request .github/manual-post.json --github-output
             else
               SLOT=$(python3 -c 'import json; print(json.load(open(".github/manual-post.json"))["slot"])')
-              case "$SLOT" in 1|2|3|4|5|6|7|8|9|10|11|12) ;; *) exit 1 ;; esac
+              case "$SLOT" in 7|8|9|10|11|12) ;; *) exit 1 ;; esac
               echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
               echo "manual=true" >> "$GITHUB_OUTPUT"
             fi
           else
-            SLOT="${MANUAL_SLOT:-1}"
-            case "$SLOT" in 1|2|3|4|5|6|7|8|9|10|11|12) ;; *) exit 1 ;; esac
+            SLOT="${MANUAL_SLOT:-7}"
+            case "$SLOT" in 7|8|9|10|11|12) ;; *) exit 1 ;; esac
             echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-python@v5
@@ -150,7 +150,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           git fetch --no-tags --depth=1 origin "refs/heads/$DEFAULT_BRANCH"
-          if [ "$(git show FETCH_HEAD:.github/emergency-stop 2>/dev/null)" != false ]; then
+          if [ "$(git show FETCH_HEAD:.github/emergency-stop 2>/dev/null)" != false ] || [ "$(git show FETCH_HEAD:.github/publisher-enabled 2>/dev/null)" != true ]; then
             echo "Emergency stop active. No publication."
             exit 1
           fi

@@ -26,7 +26,7 @@ HISTORY = ROOT / "state/history.json"
 PUBLIC = ROOT / "public"
 PREVIEW = ROOT / "preview"
 GRAPH_HOSTS = {"unified": "https://graph.facebook.com", "facebook": "https://graph.facebook.com", "instagram": "https://graph.instagram.com"}
-from scheduler import SLOTS, due_slot
+from scheduler import SLOTS, SLOT_IDS, plan_for, due_slot
 from editorial import valid_brief, load_plan, fallback_briefs
 
 def read_json(path: Path):
@@ -107,16 +107,17 @@ def evergreen():
     return [dict(item, id=key_for(item["title"]), explanation=item["what"]) for item in fallback_briefs()]
 
 def choose(items, history, day, slot):
-    plan = read_json(CONFIG)["slots"][int(slot)-1]
+    plan = plan_for(read_json(CONFIG), slot)
+    if plan is None: return None
     topic = plan["topic"]
     seen = {r["item"]["id"] for r in history.values() if "item" in r}
     seen |= {key_for(r["item"]["title"]) for r in history.values() if "item" in r and r["item"].get("title")}
     brief = load_plan(day).get(slot)
     if valid_brief(brief, topic, day) and key_for(brief["title"]) not in seen:
-        return dict(brief, **plan, id=key_for(brief["title"]), explanation=brief["what"])
+        return dict(brief, media_type=plan["media_type"], id=key_for(brief["title"]), explanation=brief["what"])
     for item in evergreen():
         if valid_brief(item, topic, day) and item["id"] not in seen:
-            return dict(item, **plan)
+            return dict(item, media_type=plan["media_type"])
     # Headline-only RSS items cannot meet the editorial standard.
     return None
 
@@ -194,77 +195,55 @@ def fit_text(draw, text, bounds, start, floor, fill, bold=False):
             return
     raise ValueError("Editorial text exceeds the designed layout")
 
-def render(item, path, brand="ASTRA UNIVERSE"):
-    if item.get("category") == "AUTOMATION" and item.get("custom_caption"):
-        return render_announcement(item,path,brand)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    img = Image.new("RGB", (1080, 1350), "#0B1020")
-    d = ImageDraw.Draw(img)
-    accent = {"AI & ROBOTICS":"#81B9FF","SPACE & ASTRONOMY":"#B4D9FF","FUTURE TECH":"#73E4CC"}.get(item["topic"], "#A7B5D6")
-    d.text((64,58),brand,font=font(29,True),fill="#F5F8FF")
-    d.text((1016,62),label(item),font=font(24,True),fill=accent,anchor="ra")
-    d.line((64,111,1016,111),fill="#344158",width=2)
-    d.text((64,139),item["topic"],font=font(27,True),fill=accent)
-    fit_text(d,item["title"],(64,193,952,228),72,38,"#F5F8FF",True)
-    labels = ("WHAT IT IS", "HOW IT WORKS", "WHY IT MATTERS", "KEY FACT")
-    for i,(heading,point) in enumerate(zip(labels,item["screen"])):
-        y=443+i*181
-        d.rounded_rectangle((64,y,1016,y+162),radius=17,fill="#172237",outline="#304259",width=2)
-        d.text((87,y+18),heading,font=font(24,True),fill=accent)
-        fit_text(d,point,(87,y+57,901,95),37,25,"#F1F5FA")
-    d.line((64,1188,1016,1188),fill="#344158",width=2)
-    source = item["source"] + (" / " + item["date"] if item.get("date") else "")
-    fit_text(d,source,(64,1210,952,40),27,20,accent,True)
-    d.text((64,1270),"Full explanation and source in caption.",font=font(25),fill="#A7B5D6")
-    d.text((1016,1314),"@astraa.universe",font=font(22,True),fill="#F5F8FF",anchor="ra")
-    img.save(path,"JPEG",quality=92,optimize=True)
-    return path
+def render(item,path,brand="ASTRA UNIVERSE"):
+    from magazine import feed_card
+    return feed_card(item,path)
 
 def caption(item):
-    if item.get("custom_caption"):
-        return item["custom_caption"][:2100]
-    tags = {"AI & ROBOTICS":"#AI #Robotics #MachineLearning",
-            "SPACE & ASTRONOMY":"#Space #Astronomy #SpaceScience",
-            "FUTURE TECH":"#FutureTech #Engineering #Innovation"}
-    topic = item["topic"]
-    parts = [item["title"]]
-    if label(item)=="PREPRINT":
-        parts.append("Research preprint. Findings may still be awaiting peer review.")
-    if item.get("date"):
-        parts.append("Source publication date: "+item["date"])
-    for key,heading in (("what","What it is"),("how","How it works"),("why","Why it matters"),("example","Example"),("fact","Key fact")):
-        parts.append(heading+" — "+item[key])
-    parts.append("Source: "+item["source"]+"\n"+item["link"])
-    parts.append("Follow @astraa.universe for science and engineering, explained.\n#AstraUniverse "+tags[topic])
-    result = "\n\n".join(parts)
-    if len(result) > 2100:
-        raise ValueError("Editorial caption exceeds limit")
+    from magazine import visual_credit
+    tags={"MYSTERIES & HISTORY":"#History #HistoryFacts #AncientWorld",
+          "INTERESTING FACTS":"#InterestingFacts #DidYouKnow #Curiosity",
+          "EARTH & NATURE":"#Nature #Earth #Wildlife",
+          "WHAT IF SCENARIOS":"#WhatIf #ThoughtExperiment #Science",
+          "PHILOSOPHY & MOTIVATION":"#Philosophy #Mindset #DailyWisdom",
+          "BUSINESS QUOTES":"#BusinessMindset #Entrepreneurship #BusinessLessons"}
+    parts=[item["title"]]
+    if item["category"]=="HYPOTHETICAL": parts.append("Hypothetical scenario, not a forecast.")
+    if item["category"]=="ORIGINAL QUOTE": parts.append("Original Astra Universe quote; not attributed to a public figure.")
+    parts += [item[f] for f in ("what","how","why","example","fact")]
+    parts += ["Source: "+item["source"]+"\n"+item["link"],
+              "Visual credits (adapted crops):\n"+"\n".join(visual_credit(v) for v in item["visuals"]),
+              "Discover more with @astraa.universe.\n#AstraUniverse "+tags[item["topic"]]]
+    result="\n\n".join(parts)
+    if len(result)>2100: raise ValueError("Caption exceeds limit")
     return result
 
 def make_preview(config):
     out = PREVIEW
     out.mkdir(exist_ok=True)
-    posts = evergreen()[:5]
+    posts = evergreen()[:6]
     for i, item in enumerate(posts,1):
         render(item, out / f"post-{i}.jpg",config["brand"])
         (out / f"post-{i}.txt").write_text(caption(item),encoding="utf-8")
     cards = "".join(f'<article><img src="post-{i}.jpg" alt="{html.escape(p["title"])}"><h3>{html.escape(p["title"])}</h3><p>{html.escape(caption(p)).replace(chr(10),"<br>")}</p></article>' for i,p in enumerate(posts,1))
-    (out/"index.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astra Universe · Preview</title><style>body{background:#0e1015;color:#f4f5f8;font:16px system-ui;margin:0}main{max-width:1200px;margin:auto;padding:32px}h1{letter-spacing:.04em}small{color:#92b0ff}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}article{border:1px solid #353943;background:#161923;border-radius:14px;overflow:hidden}img{width:100%;display:block}p,h3{margin:16px}p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}</style><main><small>DRY RUN · NO INSTAGRAM POSTING</small><h1>ASTRA UNIVERSE</h1><p>Five example posts. These are evergreen educational previews, not live news.</p><section>'+cards+'</section></main></html>',encoding="utf-8")
-    print(f"Created 5 preview posts in {out}")
+    (out/"index.html").write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astra Universe · Preview</title><style>body{background:#0e1015;color:#f4f5f8;font:16px system-ui;margin:0}main{max-width:1200px;margin:auto;padding:32px}h1{letter-spacing:.04em}small{color:#92b0ff}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}article{border:1px solid #353943;background:#161923;border-radius:14px;overflow:hidden}img{width:100%;display:block}p,h3{margin:16px}p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}</style><main><small>DRY RUN · NO INSTAGRAM POSTING</small><h1>ASTRA UNIVERSE</h1><p>Six examples of the new editorial design. These are evergreen educational previews, not live news.</p><section>'+cards+'</section></main></html>',encoding="utf-8")
+    print(f"Created 6 preview posts in {out}")
 
 def local_day(config):
     return datetime.now(ZoneInfo(config["timezone"])).date().isoformat()
 
 def prepare(config, slot, manual=False, scheduled_day=None):
-    if slot not in {str(i) for i in range(1, len(SLOTS)+1)}:
+    if slot not in SLOT_IDS:
         print("Invalid daily slot; skipping.")
         return None
     history = read_json(HISTORY)
     day = local_day(config)
-    if scheduled_day is not None:
-        if due_slot(config, history, datetime.now(ZoneInfo(config["timezone"]))) != (scheduled_day, slot) or day != scheduled_day:
-            print("Scheduled slot is no longer eligible; skipping.")
-            return None
+    if datetime.now(ZoneInfo(config["timezone"])) < datetime.fromisoformat(config["launch_at"]):
+        print("New editorial launch has not started; skipping.")
+        return None
+    if due_slot(config, history, datetime.now(ZoneInfo(config["timezone"]))) != (day, slot) or (scheduled_day is not None and day != scheduled_day):
+        print("Scheduled slot is no longer eligible; skipping.")
+        return None
     run_key = f"{day}:{slot}"
     if run_key in history:
         print("Slot already reserved or published; skipping to prevent duplicates.")
@@ -274,27 +253,16 @@ def prepare(config, slot, manual=False, scheduled_day=None):
         print("Daily cap reached; skipping.")
         return None
     if manual:
-        request = read_json(ROOT / ".github/manual-post.json")
-        if request.get("date") != day or str(request.get("slot")) != slot:
-            print("Manual request not scheduled for this date/slot; skipping.")
-            return None
-        item = request["item"]
-        if item["id"] in {r["item"]["id"] for r in history.values() if "item" in r}:
-            print("Manual announcement already processed; skipping.")
-            return None
-    else:
-        item = choose([], history, day, slot)
+        print("Legacy custom announcements are disabled for this editorial edition.")
+        return None
+    item = choose([], history,day,slot)
     if not item:
         print("No unique suitable content; skipping rather than fabricate or repeat.")
         return None
     if item.get("media_type") == "REELS":
-        from project_reel import render_reel
         filename = f"{day}-{slot}-{item['id']}.mp4"
-        if manual:
-            render_reel(PUBLIC/filename)
-        else:
-            from topic_reel import make_reel
-            make_reel(item, PUBLIC/filename)
+        from topic_reel import make_reel
+        make_reel(item, PUBLIC/filename)
     else:
         filename = f"{day}-{slot}-{item['id']}.jpg"
         render(item, PUBLIC/filename, config["brand"])
@@ -391,6 +359,12 @@ def publish_reserved(run_key, repo, sha):
         raise GraphError("No fresh reservation to publish")
     if os.environ.get("PUBLISH_ENABLED","").lower() != "true":
         raise GraphError("Publishing is disabled")
+    cfg=read_json(CONFIG)
+    plan=plan_for(cfg,run_key.rsplit(":",1)[-1])
+    if not plan or not valid_brief(record["item"],plan["topic"],run_key.split(":")[0]):
+        raise GraphError("Reservation does not meet current editorial rules")
+    if datetime.now(ZoneInfo(cfg["timezone"])) < datetime.fromisoformat(cfg["launch_at"]):
+        raise GraphError("New editorial launch has not started")
     token = os.environ.get("IG_ACCESS_TOKEN","")
     user_id = os.environ.get("IG_USER_ID","")
     expected = os.environ.get("IG_EXPECTED_USERNAME","").strip().lstrip("@").casefold()
@@ -418,7 +392,8 @@ def publish_reserved(run_key, repo, sha):
         if status == "publishing" and os.environ.get("GITHUB_ACTIONS") == "true":
             subprocess.run(["git","fetch","--no-tags","--depth=1","origin","refs/heads/main"],cwd=ROOT,check=True,timeout=25,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             gate = subprocess.check_output(["git","show","FETCH_HEAD:.github/emergency-stop"],cwd=ROOT,timeout=10,text=True).strip()
-            if gate != "false":
+            enabled = subprocess.check_output(["git","show","FETCH_HEAD:.github/publisher-enabled"],cwd=ROOT,timeout=10,text=True).strip()
+            if gate != "false" or enabled != "true":
                 raise GraphError("Emergency stop active; no media published")
     try:
         media_id = graph.publish(user_id,url,record["caption"],record["item"]["title"],event,media_type=media_type)
@@ -436,7 +411,7 @@ def main():
     sub = p.add_subparsers(dest="command",required=True)
     sub.add_parser("preview")
     prep = sub.add_parser("prepare")
-    prep.add_argument("--slot",choices=[str(i) for i in range(1, len(SLOTS)+1)],required=True)
+    prep.add_argument("--slot",choices=SLOT_IDS,required=True)
     prep.add_argument("--github-output",action="store_true")
     prep.add_argument("--manual",action="store_true")
     prep.add_argument("--scheduled-day")
