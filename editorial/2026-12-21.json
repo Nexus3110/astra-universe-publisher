@@ -1,59 +1,59 @@
 {
   "7": {
     "topic": "MYSTERIES & HISTORY",
-    "category": "MYSTERY",
-    "title": "The Mary Celeste mystery: a ship without its crew",
+    "category": "HISTORY",
+    "title": "What was Mohenjo-daro's Great Bath really used for?",
     "source": "Wikipedia",
-    "link": "https://en.wikipedia.org/wiki/Mary_Celeste",
-    "what": "In December 1872 the sailing merchant ship Mary Celeste was discovered drifting in the Atlantic near the Azores. The ten people who had sailed aboard were absent.",
-    "how": "The crew of the Dei Gratia boarded it. Provisions and belongings remained, but the lifeboat was gone. The recovered ship was sufficiently seaworthy to sail onward.",
-    "why": "The evidence suggests abandonment but does not establish why it happened. The subsequent inquiry failed to find a convincing explanation for the disappearance.",
-    "example": "One proposal is that rough seas and uncertainty about water in the hold led to an evacuation. It remains a hypothesis rather than an observed event.",
-    "fact": "The ship continued operating for years afterward; the disappearance of its occupants, not the disappearance of the vessel, is the enduring puzzle.",
+    "link": "https://en.wikipedia.org/wiki/Great_Bath",
+    "what": "The Great Bath is a carefully built rectangular water tank in the ancient Harappan city of Mohenjo-daro. Its size suggests an important shared place, rather than a typical household bath.",
+    "how": "Builders used closely fitted bricks, gypsum mortar and a water-resistant bitumen lining. Steps at opposite ends allowed access, while a sloped floor carried used water to a drain.",
+    "why": "These details reveal intentional water management. Archaeologists have suggested ceremonial bathing, but the exact purpose and rituals cannot be established from the structure alone.",
+    "example": "Imagine filling a pool, walking down its stairs, then draining it through a masonry channel. The tank's design provides physical clues to these activities without identifying the people who used it.",
+    "fact": "The pool was roughly twelve metres long and seven metres wide, with a maximum depth of about 2.4 metres. Archaeological evidence places it in the third millennium BCE.",
     "beats": [
-      "A sailing ship drifts alone across the Atlantic.",
-      "The Mary Celeste had departed New York for Genoa.",
-      "Another ship found it deserted in December 1872.",
-      "The lifeboat was missing, yet supplies remained.",
-      "Investigators considered possibilities without proving one.",
-      "The ship survived; the missing people were never found."
+      "An ancient pool still raises an unanswered question.",
+      "The brick tank was part of the Harappan city of Mohenjo-daro.",
+      "Its fitted bricks and water-resistant lining helped hold water.",
+      "Two staircases provided access, and a drain emptied the tank.",
+      "Ceremonial bathing is a plausible interpretation, not a certainty.",
+      "Archaeology establishes the design more clearly than its precise purpose."
     ],
     "visuals": [
       {
-        "file": "Mary Celeste as Amazon in 1861.jpg",
-        "license": "PD",
-        "credit": "Unknown artist (possibly Honoré Pellegrin)",
-        "description": "1861 painting of the ship under its former name Amazon"
+        "file": "The Great Bath at Mohenjo-daro. Wellcome L0005461.jpg",
+        "license": "CC BY 4.0",
+        "credit": "Wellcome Library, London",
+        "description": "The Great Bath during early archaeological excavations"
       },
       {
-        "file": "Lap desk of Captain Benjamin Briggs from the Mary Celeste (PEM M6557) 01.jpg",
+        "file": "Harappan (Indus Valley) Inscribed Seal.jpg",
         "license": "CC0",
-        "credit": "Crawdad Blues / Peabody Essex Museum",
-        "description": "Captain Briggs's lap desk on display; some items are reproductions"
+        "credit": "Gary Todd",
+        "description": "Harappan seal at the National Museum, New Delhi"
       }
     ],
     "story": {
-      "hook": "How could a ship be found drifting at sea with everyone aboard missing?",
-      "what": "The Mary Celeste was a merchant sailing ship. Its ten occupants had vanished when another crew found it.",
-      "where": "It was travelling from New York to Genoa, and was found in the Atlantic near the Azores.",
-      "when": "The discovery came in December 1872, weeks after the voyage had begun.",
-      "how": "The boarding crew found supplies and belongings, but no lifeboat or people. The ship could still sail.",
-      "why": "Rough seas and fear of flooding may have prompted evacuation, but the inquiry did not prove a cause.",
-      "takeaway": "The ship sailed again. What happened to its occupants remains unknown; theories are not evidence."
+      "hook": "Why did an ancient city build a large, carefully waterproofed communal pool?",
+      "what": "The Great Bath was a rectangular brick water tank, about twelve metres long and seven metres wide.",
+      "where": "It survives among the Harappan ruins of Mohenjo-daro, in present-day Sindh, Pakistan.",
+      "when": "Archaeological evidence dates the structure to the third millennium BCE.",
+      "how": "Closely fitted bricks and a bitumen lining helped contain water. Stairways led in, and a channel drained it.",
+      "why": "Ceremonial bathing is one plausible interpretation, but the exact activities there are not known.",
+      "takeaway": "The structure reveals sophisticated water management. Its precise social or religious purpose remains uncertain."
     },
     "narration_hi": {
-      "hook": "समुद्र में एक जहाज तैरता मिला, लेकिन उस पर सवार सभी लोग कहाँ गए?",
-      "what": "मेरी सेलेस्ट एक व्यापारिक जहाज था। जब वह मिला, उसके दस यात्री और नाविक गायब थे।",
-      "where": "जहाज न्यूयॉर्क से जेनोआ जा रहा था। वह अटलांटिक महासागर में अज़ोर्स के पास मिला।",
-      "when": "यह खोज दिसंबर अठारह सौ बहत्तर में हुई, यात्रा शुरू होने के कई हफ्ते बाद।",
-      "how": "जहाज पर सामान था और वह चल सकता था, लेकिन बचाव की नाव और लोग गायब थे।",
-      "why": "संभव है खराब मौसम और पानी भरने के डर से लोग उतरे हों। जांच में कारण साबित नहीं हुआ।",
-      "takeaway": "जहाज फिर चला, लेकिन लोगों का क्या हुआ, आज भी अज्ञात है। अनुमान सबूत नहीं होते।"
+      "hook": "सोचिए, एक प्राचीन शहर में इतना बड़ा जलकुंड आखिर क्यों बनाया गया था?",
+      "what": "ईंटों से बना यह कुंड करीब बारह मीटर लंबा और सात मीटर चौड़ा था।",
+      "where": "इसके अवशेष आज पाकिस्तान के सिंध क्षेत्र में प्राचीन शहर मोहनजोदड़ो में हैं।",
+      "when": "पुरातात्विक प्रमाण इसके निर्माण को ईसा पूर्व तीसरी सहस्राब्दी का बताते हैं।",
+      "how": "ईंटें और पानी रोकने वाली परत थीं। सीढ़ियों और निकासी का रास्ता भी था।",
+      "why": "विद्वान इसे धार्मिक स्नान से जोड़ते हैं, मगर इसका सटीक उपयोग निश्चित नहीं है।",
+      "takeaway": "निर्माण से जल प्रबंधन की समझ दिखती है, लेकिन इसके वास्तविक उद्देश्य पर सवाल बाकी है।"
     },
     "flow": [
-      "Voyage begins",
-      "Ship found deserted",
-      "Inquiry inconclusive"
+      "Water held in tank",
+      "Bath access via steps",
+      "Water exits through drain"
     ],
     "diagram": "flow",
     "motion": [
@@ -61,12 +61,12 @@
         "kind": "reveal",
         "actors": [
           {
-            "label": "Sailing ship",
-            "icon": "object"
+            "label": "Ancient brick complex",
+            "icon": "building"
           },
           {
-            "label": "Empty deck",
-            "icon": "human"
+            "label": "Large water tank",
+            "icon": "water"
           }
         ]
       },
@@ -74,29 +74,25 @@
         "kind": "compare",
         "actors": [
           {
-            "label": "Merchant ship",
-            "icon": "object"
+            "label": "Rectangle brick tank",
+            "icon": "stone"
           },
           {
-            "label": "Missing occupants",
-            "icon": "human"
+            "label": "Water inside tank",
+            "icon": "water"
           }
         ]
       },
       {
-        "kind": "transfer",
+        "kind": "reveal",
         "actors": [
           {
-            "label": "New York",
+            "label": "Indus region",
             "icon": "map"
           },
           {
-            "label": "Atlantic near Azores",
-            "icon": "water"
-          },
-          {
-            "label": "Genoa destination",
-            "icon": "map"
+            "label": "Excavated city",
+            "icon": "building"
           }
         ]
       },
@@ -104,12 +100,12 @@
         "kind": "timeline",
         "actors": [
           {
-            "label": "November departure",
-            "icon": "clock"
+            "label": "Harappan construction",
+            "icon": "stone"
           },
           {
-            "label": "December discovery",
-            "icon": "clock"
+            "label": "Excavated remains",
+            "icon": "magnifier"
           }
         ]
       },
@@ -117,12 +113,16 @@
         "kind": "sequence",
         "actors": [
           {
-            "label": "Supplies left aboard",
-            "icon": "object"
+            "label": "Fitted bricks",
+            "icon": "stone"
           },
           {
-            "label": "Lifeboat absent",
-            "icon": "object"
+            "label": "Water retained",
+            "icon": "water"
+          },
+          {
+            "label": "Drain outlet",
+            "icon": "wave"
           }
         ]
       },
@@ -130,11 +130,11 @@
         "kind": "compare",
         "actors": [
           {
-            "label": "Possible rough seas",
-            "icon": "wave"
+            "label": "Evidence of bathing",
+            "icon": "water"
           },
           {
-            "label": "Unproven cause",
+            "label": "Purpose remains unknown",
             "icon": "magnifier"
           }
         ]
@@ -143,12 +143,12 @@
         "kind": "reveal",
         "actors": [
           {
-            "label": "Ship sails again",
-            "icon": "object"
+            "label": "Water management",
+            "icon": "water"
           },
           {
-            "label": "Unresolved fate",
-            "icon": "document"
+            "label": "Archaeological evidence",
+            "icon": "stone"
           }
         ]
       }
