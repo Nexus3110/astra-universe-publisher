@@ -157,10 +157,11 @@ def chapter(item,n):
         return bg
 def make_reel(item,path):
     path=Path(path).resolve();path.parent.mkdir(parents=True,exist_ok=True);fps=30
-    durations=timing(item)
     images=[visual(v) for v in item["visuals"]]
     with tempfile.TemporaryDirectory() as tmp:
         td=Path(tmp);scene_files=[]
+        from narration import make_voice_track
+        speech,durations=make_voice_track(item,td,timing(item))
         # Licensed footage, when available. If it fails, use verified photos
         # with real motion graphics; never substitute an unrelated video.
         footage=None
@@ -208,6 +209,10 @@ def make_reel(item,path):
         song=ROOT/"assets"/"music"/(music_selection(item)+".m4a")
         if not song.exists():raise ValueError("Licensed music asset missing")
         total=sum(durations)
-        # Loud, controlled soundtrack without clipping; no room for original synthesis.
-        af=f"loudnorm=I=-14:TP=-1.5:LRA=8,aresample=48000,afade=t=in:st=0:d=0.25,afade=t=out:st={total-1}:d=1"
-        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(listing),"-i",str(song),"-map","0:v:0","-map","1:a:0","-c:v","copy","-af",af,"-c:a","aac","-b:a","192k","-ar","48000","-t",str(total),"-movflags","+faststart",str(path)],check=True)
+        # Speech stays foremost; licensed music remains audible, with a clean mix.
+        af=(f"[1:a]loudnorm=I=-22:TP=-2:LRA=8,aresample=48000,aformat=channel_layouts=stereo,"
+            f"afade=t=in:st=0:d=0.25,afade=t=out:st={total-1}:d=1[music];"
+            "[2:a]loudnorm=I=-15:TP=-2:LRA=7,aresample=48000,aformat=channel_layouts=stereo[voice];"
+            "[voice][music]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.85:level=0,"
+            "loudnorm=I=-14:TP=-1.5:LRA=8,aresample=48000[audio]")
+        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(listing),"-i",str(song),"-i",str(speech),"-filter_complex",af,"-map","0:v:0","-map","[audio]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-t",str(total),"-movflags","+faststart",str(path)],check=True)

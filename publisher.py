@@ -219,6 +219,7 @@ def caption(item):
         parts += [item[f] for f in ("what","how","why","example","fact")]
     if is_reel:
         parts += [music_credit(item)]
+        parts += ["Narration: AI-generated English voice (Piper John, LibriVox-derived)."]
         if item.get("clip"): parts += ["Footage: "+visual_credit(item["clip"])]
     parts += ["Source: "+item["source"]+"\n"+item["link"],
               "Visual credits (adapted crops):\n"+"\n".join(visual_credit(v) for v in item["visuals"]),

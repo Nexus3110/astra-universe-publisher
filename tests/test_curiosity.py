@@ -54,6 +54,21 @@ class Curiosity(unittest.TestCase):
         self.assertFalse(valid_brief(dict(item,visuals=[]),item["topic"]))
         self.assertFalse(valid_brief(dict(item,beats=["bad"]),item["topic"]))
         self.assertFalse(valid_brief({"title":"headline"},item["topic"]))
+    def test_voice_timing_and_text(self):
+        from narration import scene_timing, speech_text
+        preferred=[5,5,6,6,7,6,5]
+        lengths=[4.0,5.2,5.8,6.1,8.3,5.5,4.0]
+        times,tempo=scene_timing(lengths,preferred)
+        self.assertTrue(35<=sum(times)<=60)
+        self.assertTrue(all(t>=n/tempo+.75 for t,n in zip(times,lengths)))
+        times,tempo=scene_timing([9.0]*7,[8]*7)
+        self.assertLessEqual(sum(times),60)
+        self.assertTrue(all(t>=9/tempo+.75 for t in times))
+        self.assertGreater(tempo,1)
+        with self.assertRaises(ValueError): scene_timing([60]*7,[9]*7)
+        item=load_plan("2026-12-20")["9"]
+        self.assertIn("volatile irritant",speech_text(item,"how"))
+        self.assertNotIn("syn-propanethial",speech_text(item,"how"))
     def test_old_or_future_slot_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             hist=Path(td)/"history.json";p.write_json(hist,{})
