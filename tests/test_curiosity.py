@@ -9,7 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import publisher as p
 from scheduler import SLOTS,SLOT_IDS,due_slot
 from editorial import valid_brief,load_plan
-from magazine import chapter
+from magazine import chapter,timing,music_selection,music_credit
 class Curiosity(unittest.TestCase):
     def setUp(self): self.config=p.read_json(p.CONFIG); self.ist=ZoneInfo("Asia/Kolkata")
     def now(self,h,m=0,day=20): return datetime(2026,12,day,h,m,tzinfo=self.ist)
@@ -43,7 +43,11 @@ class Curiosity(unittest.TestCase):
                 if item["media_type"]=="IMAGE":
                     with Image.open(p.render(item,Path(td)/(slot+".jpg"))) as im: self.assertEqual(im.size,(1080,1350))
                 else:
-                    for n in range(6): self.assertEqual(chapter(item,n).size,(1080,1920))
+                    self.assertEqual(len(timing(item)),7)
+                    self.assertTrue(35<=sum(timing(item))<=60)
+                    self.assertIn("CC0",music_credit(item))
+                    self.assertTrue((p.ROOT/"assets"/"music"/(music_selection(item)+".m4a")).exists())
+                    for n in range(7): self.assertEqual(chapter(item,n).size,(1080,1920))
         self.assertEqual(counts,{"IMAGE":2,"REELS":4})
     def test_bad_brief(self):
         item=load_plan("2026-12-20")["7"]

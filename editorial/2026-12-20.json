@@ -31,7 +31,22 @@
         "license": "CC0",
         "description": "Museum display, 1985"
       }
-    ]
+    ],
+    "story": {
+      "hook": "A broken stone helped unlock a language lost for centuries.",
+      "what": "The Rosetta Stone carries one decree in three scripts: hieroglyphic, demotic and Greek.",
+      "where": "It was found near Rashid (Rosetta), in northern Egypt.",
+      "when": "The decree dates to 196 BCE. The stone was rediscovered in 1799.",
+      "how": "Scholars could read Greek. Matching names and signs gave them clues to the other scripts.",
+      "why": "Reading hieroglyphs opened up ancient Egyptian records, beliefs and everyday history.",
+      "takeaway": "The stone was not a dictionary. It was the key to comparing three versions of one message."
+    },
+    "flow": [
+      "One decree",
+      "Three scripts",
+      "Compare signs"
+    ],
+    "diagram": "flow"
   },
   "8": {
     "topic": "BUSINESS QUOTES",
@@ -66,7 +81,7 @@
     "category": "FACT",
     "title": "Why does a tiny onion make your eyes cry?",
     "source": "Library of Congress",
-    "link": "https://www.loc.gov/everyday-mysteries/browse-all-questions/item/why-does-chopping-an-onion-make-you-cry/",
+    "link": "https://www.loc.gov/everyday-mysteries/categories/food-and-nutrition/item/why-does-chopping-an-onion-make-you-cry/",
     "what": "Cutting an onion damages its cells, setting off chemical reactions. An unstable irritant is released into the air and can reach the surface of your eyes.",
     "how": "The enzyme lachrymatory-factor synthase is involved in producing syn-propanethial-S-oxide, the volatile compound associated with onion tears. The irritant stimulates tear production.",
     "why": "Tears are part of the body's response to irritation. They help wash away substances that reach the eye, even when a person is not experiencing sadness.",
@@ -93,7 +108,22 @@
         "license": "PD",
         "description": "Red onion slices"
       }
-    ]
+    ],
+    "story": {
+      "hook": "Why does a simple onion make you cry before it even touches your eyes?",
+      "what": "The tears are caused by an invisible chemical irritant, not sadness.",
+      "where": "It forms inside cut onion tissue, then travels through the air to your eyes.",
+      "when": "When you slice an onion, damaged cells release substances that react with each other.",
+      "how": "An enzyme helps produce syn-propanethial-S-oxide, a volatile irritant that reaches the eye.",
+      "why": "Your tear glands respond to irritation by producing tears that help wash it away.",
+      "takeaway": "Next time your eyes water while chopping onions, remember: it is a chemical reaction."
+    },
+    "flow": [
+      "Onion cells break",
+      "Irritant forms",
+      "Tear glands react"
+    ],
+    "diagram": "onion"
   },
   "10": {
     "topic": "EARTH & NATURE",
@@ -127,7 +157,28 @@
         "license": "CC BY 2.0",
         "description": "Bioluminescent waves"
       }
-    ]
+    ],
+    "story": {
+      "hook": "Deep beneath the waves, some living creatures make their own light.",
+      "what": "Bioluminescence is light created by a chemical reaction inside a living organism.",
+      "where": "It is common in the open ocean, especially between 200 and 1,000 metres deep.",
+      "when": "Depending on the species, light can flash during defence, hunting or signalling.",
+      "how": "Light-producing chemicals react, often with the help of an enzyme. Energy is released as light.",
+      "why": "A glow can attract prey, distract predators or communicate. Not every use is understood.",
+      "takeaway": "NOAA estimates around 80% of animals in that open-ocean depth range can produce light."
+    },
+    "flow": [
+      "Chemical reaction",
+      "Energy released",
+      "Visible light"
+    ],
+    "clip": {
+      "file": "Jellyfish- 2016 Deepwater Exploration of the Marianas.webm",
+      "credit": "NOAA Ocean Exploration",
+      "license": "PD",
+      "description": "Deep-sea jellyfish, filmed under ROV lighting"
+    },
+    "diagram": "light"
   },
   "11": {
     "topic": "WHAT IF SCENARIOS",
@@ -161,7 +212,28 @@
         "license": "PD",
         "description": "The Moon"
       }
-    ]
+    ],
+    "story": {
+      "hook": "Imagine an Earth that never had a Moon. What would actually change?",
+      "what": "This is a thought experiment about a planet without its natural satellite.",
+      "where": "The biggest differences could be in Earth's oceans, seasons and long-term climate.",
+      "when": "Changes in tides would occur continually; differences in axial tilt could unfold over geological time.",
+      "how": "The Moon's gravity drives much of the tide and helps stabilise Earth's tilted rotation axis.",
+      "why": "Tides shape coastal habitats, while axial tilt influences the seasons and sunlight.",
+      "takeaway": "The Sun would still cause tides. A Moon-less Earth would be different, not necessarily tide-free."
+    },
+    "flow": [
+      "Lunar gravity",
+      "Tides + axial tilt",
+      "Oceans + seasons"
+    ],
+    "clip": {
+      "file": "DSCOVR EPIC Earth Rotation.webm",
+      "credit": "NASA/GSFC",
+      "license": "PD",
+      "description": "Real Earth rotation timelapse"
+    },
+    "diagram": "moon"
   },
   "12": {
     "topic": "PHILOSOPHY & MOTIVATION",

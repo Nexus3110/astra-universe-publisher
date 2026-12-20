@@ -1,6 +1,6 @@
 # Astra Universe — Curiosity Edition
 
-Owner-authorized Instagram publisher for @astraa.universe. Six educational uploads per India calendar day: four 35-second Reels and two 4:5 image posts. New editorial launch: 20 December 2026, 11:00 IST. Times are an initial editorial test, not a guarantee of reach.
+Owner-authorized Instagram publisher for @astraa.universe. Six educational uploads per India calendar day: four 35–60-second Reels and two 4:5 image posts. New editorial launch: 20 December 2026, 11:00 IST. Times are an initial editorial test, not a guarantee of reach.
 
 | IST | Slot | Topic | Format |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Owner-authorized Instagram publisher for @astraa.universe. Six educational uploa
 Slot IDs 7–12 preserve existing ledger IDs without collisions with the early legacy slots on launch day. The six-entry daily cap includes legacy reservations and published entries. No old tech content is selected. Missed past slots are never caught up once a newer slot is due.
 
 ## Editorial
-Date-specific briefs are `editorial/YYYY-MM-DD.json` keyed by slot IDs. Each includes a title, reliable source and HTTPS URL, five contextual fields (what, how, why, example, fact), six story beats, and one to three licensed visual references. The four Reel topics need two distinct visuals minimum. Assets come from Wikimedia Commons; cache filenames use SHA-256 of the exact Commons filename plus .jpg. Credits and license links are in captions. The design is consistent dark ink, warm ivory and gold, with documentary photography, six readable story beats and original ambient music. Clearly label hypothetical scenarios; business quotes are original rather than invented attributions. If a brief is missing/invalid, use an unused verified evergreen brief, otherwise skip. Never recycle or fabricate content. The daily editorial task must continue adding fresh briefs.
+Date-specific briefs are `editorial/YYYY-MM-DD.json` keyed by slot IDs. Each includes a title, reliable source and HTTPS URL, five contextual fields (what, how, why, example, fact), six story beats, and one to three licensed visual references. The four Reel topics require two distinct photographs or illustrations minimum, a seven-key story, a three-step explanatory flow and optionally a verified licensed Commons video clip. The music excerpts are from public-domain-dedicated tracks, with source credits in captions. Diagrams are conceptual and not to scale. Assets come from Wikimedia Commons; cache filenames use SHA-256 of the exact Commons filename plus .jpg. Credits and license links are in captions. The design is consistent dark ink, warm ivory and gold, with documentary photography, seven question-led scenes (hook, What, Where, When, How, Why, takeaway), animated photo movements, explanatory motion graphics, optional verified licensed scientific or historical video, and preselected CC0 music at normalized loudness. Clearly label hypothetical scenarios; business quotes are original rather than invented attributions. If a brief is missing/invalid, use an unused verified evergreen brief, otherwise skip. Never recycle or fabricate content. The daily editorial task must continue adding fresh briefs.
 
 ## Preview and tests
 Python 3.12, Pillow and ffmpeg for Reels.

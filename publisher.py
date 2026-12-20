@@ -200,7 +200,7 @@ def render(item,path,brand="ASTRA UNIVERSE"):
     return feed_card(item,path)
 
 def caption(item):
-    from magazine import visual_credit
+    from magazine import visual_credit, music_credit
     tags={"MYSTERIES & HISTORY":"#History #HistoryFacts #AncientWorld",
           "INTERESTING FACTS":"#InterestingFacts #DidYouKnow #Curiosity",
           "EARTH & NATURE":"#Nature #Earth #Wildlife",
@@ -210,7 +210,16 @@ def caption(item):
     parts=[item["title"]]
     if item["category"]=="HYPOTHETICAL": parts.append("Hypothetical scenario, not a forecast.")
     if item["category"]=="ORIGINAL QUOTE": parts.append("Original Astra Universe quote; not attributed to a public figure.")
-    parts += [item[f] for f in ("what","how","why","example","fact")]
+    is_reel = item.get("media_type")=="REELS" or "story" in item
+    if is_reel:
+        story=item["story"]
+        parts += [f"{k.capitalize()}? {story[k]}" for k in ("what","where","when","how","why")]
+        parts += ["Key takeaway: "+story["takeaway"]]
+    else:
+        parts += [item[f] for f in ("what","how","why","example","fact")]
+    if is_reel:
+        parts += [music_credit(item)]
+        if item.get("clip"): parts += ["Footage: "+visual_credit(item["clip"])]
     parts += ["Source: "+item["source"]+"\n"+item["link"],
               "Visual credits (adapted crops):\n"+"\n".join(visual_credit(v) for v in item["visuals"]),
               "Discover more with @astraa.universe.\n#AstraUniverse "+tags[item["topic"]]]

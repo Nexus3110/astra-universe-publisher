@@ -7,11 +7,13 @@ ROOT=Path(__file__).resolve().parent
 FIELDS=("what","how","why","example","fact")
 TOPICS={"MYSTERIES & HISTORY","BUSINESS QUOTES","INTERESTING FACTS","EARTH & NATURE","WHAT IF SCENARIOS","PHILOSOPHY & MOTIVATION"}
 CATEGORIES={"HISTORY","MYSTERY","FACT","NATURE","HYPOTHETICAL","PHILOSOPHY","ORIGINAL QUOTE"}
+STORY_KEYS=("hook","what","where","when","how","why","takeaway")
+REEL_TOPICS={"MYSTERIES & HISTORY","INTERESTING FACTS","EARTH & NATURE","WHAT IF SCENARIOS"}
 LICENSES={"PD","CC0","CC BY 2.0","CC BY 3.0","CC BY 4.0"}
-def valid_visual(v):
+def valid_visual(v,video=False):
     return (isinstance(v,dict) and isinstance(v.get("file"),str) and 1<=len(v["file"])<=180
             and not any(x in v["file"] for x in ("/","\\","..","\n"))
-            and v["file"].lower().endswith((".jpg",".jpeg",".png"))
+            and v["file"].lower().endswith((".webm",".mp4") if video else (".jpg",".jpeg",".png"))
             and v.get("license") in LICENSES and isinstance(v.get("credit"),str)
             and 2<=len(v["credit"])<=100 and isinstance(v.get("description"),str)
             and 3<=len(v["description"])<=100)
@@ -30,7 +32,14 @@ def valid_brief(item,topic,day=None):
     if not isinstance(beats,list) or len(beats)!=6 or not all(isinstance(s,str) and 12<=len(s)<=105 for s in beats): return False
     visuals=item.get("visuals")
     if not isinstance(visuals,list) or not 1<=len(visuals)<=3 or not all(valid_visual(v) for v in visuals): return False
-    if topic in {"MYSTERIES & HISTORY","INTERESTING FACTS","EARTH & NATURE","WHAT IF SCENARIOS"} and len({v["file"] for v in visuals})<2: return False
+    if topic in REEL_TOPICS:
+        if len({v["file"] for v in visuals})<2: return False
+        story=item.get("story")
+        if not isinstance(story,dict) or set(story)!=set(STORY_KEYS) or not all(isinstance(story[k],str) and 12<=len(story[k])<=155 for k in STORY_KEYS): return False
+        flow=item.get("flow")
+        if not isinstance(flow,list) or len(flow)!=3 or not all(isinstance(t,str) and 3<=len(t)<=28 for t in flow): return False
+        if "clip" in item and not valid_visual(item["clip"],video=True): return False
+        if item.get("diagram","flow") not in {"flow","onion","light","moon"}: return False
     if topic=="WHAT IF SCENARIOS" and item["category"]!="HYPOTHETICAL": return False
     if topic=="BUSINESS QUOTES" and item["category"]!="ORIGINAL QUOTE": return False
     if item.get("date"):

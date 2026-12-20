@@ -1,9 +1,9 @@
 """Photo-led editorial design shared by feed cards and six-scene films."""
 from __future__ import annotations
-import hashlib,io,math,random,subprocess,tempfile,urllib.parse,urllib.request,wave,array
+import hashlib,io,math,subprocess,tempfile,urllib.parse,urllib.request
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageOps,ImageFilter
-from editorial import valid_visual
+from editorial import valid_visual, STORY_KEYS
 
 ROOT=Path(__file__).resolve().parent
 INK="#161916"; PAPER="#F5F0E5"; GOLD="#D7AD66"; MUTED="#A9A498"
@@ -46,7 +46,8 @@ def visual(v):
 def visual_credit(v):
     page="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(v["file"].replace(" ","_"),safe="")
     license_url={"CC0":"https://creativecommons.org/publicdomain/zero/1.0/","CC BY 2.0":"https://creativecommons.org/licenses/by/2.0/","CC BY 3.0":"https://creativecommons.org/licenses/by/3.0/","CC BY 4.0":"https://creativecommons.org/licenses/by/4.0/"}.get(v["license"],"")
-    return v["credit"]+" ("+v["license"]+", cropped): "+page+(" "+license_url if license_url else "")
+    adaptation="excerpt, adapted" if v["file"].lower().endswith((".webm",".mp4")) else "cropped"
+    return v["credit"]+" ("+v["license"]+", "+adaptation+"): "+page+(" "+license_url if license_url else "")
 def photo_panel(im, size):
     # Preserve the whole historical/scientific subject; blurred extension fills negative space.
     w,h=size
@@ -75,67 +76,138 @@ def feed_card(item,path):
     d.text((76,1260),"@astraa.universe",font=typeface(25,True),fill=MUTED)
     im.save(path,"JPEG",quality=93,optimize=True)
     return path
-def scene_overlay(item,n,path):
-    im=Image.new("RGBA",(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(im,"RGBA")
-    # Instagram controls occupy right/bottom; all text stays inside protected area.
-    d.rectangle((0,0,1080,274),fill=(22,25,22,220))
-    header(d,item,130)
-    d.rectangle((0,1024,1080,1920),fill=INK)
-    d.rectangle((0,1024,1080,1032),fill=GOLD)
+
+# Public-domain dedication music, downloaded from the exact Commons files and
+# cached as 65-second excerpts. No synthesized or copyrighted music generation.
+MUSIC={
+    "statusq":("3 am West End","statusq","Statusq - 3 am West End.opus"),
+    "alien":("Alien Invasion","Rafael Krux","Rafael Krux - Alien Invasion.ogg"),
+    "suspense":("Horror Suspense","Rafael Krux","Rafael Krux - Horror Suspense.ogg")
+}
+def music_selection(item):
+    return {"MYSTERIES & HISTORY":"suspense","WHAT IF SCENARIOS":"alien"}.get(item["topic"],"statusq")
+def music_credit(item):
+    title,artist,src=MUSIC[music_selection(item)]
+    url="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(src.replace(" ","_"),safe="")
+    return f"Music: {title} — {artist} (CC0, excerpt) {url}"
+def timing(item):
+    # Give readers ~2.7 words/second and a little breathing room.
+    story=item["story"]
+    durations=[max(5,min(9,math.ceil(len(story[k].split())/2.7)+1)) for k in STORY_KEYS]
+    if sum(durations)>60:
+        while sum(durations)>60:
+            j=max(range(len(durations)),key=lambda i:durations[i]);durations[j]-=1
+    return durations
+LABELS=("THE QUESTION","WHAT?","WHERE?","WHEN?","HOW?","WHY?","REMEMBER THIS")
+W,H=1080,1920
+SAFE=860
+def fixed_chrome(item,n,path):
+    im=Image.new("RGBA",(W,H),(0,0,0,0));d=ImageDraw.Draw(im,"RGBA")
+    # Use a transparent gradient, not a static text wall. Photo/footage stays visible.
+    for y in range(H):
+        if y<250:
+            a=int(220*(1-y/280))
+        elif y<770: a=0
+        elif y<1200:a=int(250*(y-770)/430)
+        else:a=255
+        if a: d.line((0,y,W,y),fill=(13,20,22,a))
+    d.text((72,116),"ASTRA UNIVERSE",font=typeface(31,True),fill=PAPER)
+    d.text((72,162),item["topic"],font=typeface(24,True),fill=GOLD)
     if item["category"]=="HYPOTHETICAL":
-        d.text((76,1070),"THOUGHT EXPERIMENT",font=typeface(25,True),fill=GOLD)
-        y=1128
-    else: y=1080
-    paste_text(d,item["beats"][n],76,y,822,410,70 if n==0 else 61,40,bold=True,serif=True)
-    d.line((76,1518,888,1518),fill=(100,100,90,255),width=2)
-    if n==5:
-        paste_text(d,item["source"],76,1551,800,85,29,22,fill=GOLD)
-    else:
-        v=item["visuals"][n%len(item["visuals"])]
-        paste_text(d,v["description"],76,1551,800,85,29,22,fill=MUTED)
-    d.text((76,1664),"@astraa.universe",font=typeface(26,True),fill=GOLD)
-    for j in range(6):
-        d.rounded_rectangle((76+j*100,1732,155+j*100,1739),radius=3,fill=GOLD if j<=n else "#494B43")
+        d.text((72,210),"THOUGHT EXPERIMENT",font=typeface(23,True),fill=GOLD)
+    for j in range(7):
+        d.rounded_rectangle((72+j*114,263,169+j*114,271),radius=4,fill=GOLD if j<=n else (215,215,195,90))
+    d.text((72,1593),"@astraa.universe",font=typeface(25,True),fill=GOLD)
+    if n==6:
+        paste_text(d,item["source"],72,1539,850,43,24,20,fill=MUTED)
     im.save(path)
+def answer_layer(item,n,path):
+    im=Image.new("RGBA",(W,H),(0,0,0,0));d=ImageDraw.Draw(im,"RGBA")
+    # Explicit reader questions, large sans-serif, short answer with a clear hierarchy.
+    d.rounded_rectangle((72,1038,72+int(d.textlength(LABELS[n],font=typeface(34,True)))+42,1098),radius=18,fill=(215,173,102,255))
+    d.text((94,1048),LABELS[n],font=typeface(34,True),fill=INK)
+    answer=item["story"][STORY_KEYS[n]]
+    paste_text(d,answer,72,1125,SAFE,380,76 if n==0 else 61,43,fill=PAPER,bold=True)
+    im.save(path)
+def video_asset(v,td):
+    if not valid_visual(v,video=True):raise ValueError("Unapproved video")
+    key=hashlib.sha256(v["file"].encode()).hexdigest()
+    cached=ROOT/"assets"/"clips"/(key+".mp4")
+    if cached.exists():return cached
+    dest=td/"footage.webm"
+    req=urllib.request.Request(asset_url(v["file"]),headers={"User-Agent":"AstraUniverseEditorial/1.0 (educational media)"})
+    with urllib.request.urlopen(req,timeout=18) as r:
+        if urllib.parse.urlsplit(r.geturl()).hostname!="upload.wikimedia.org":raise ValueError("Unexpected video redirect")
+        data=r.read(20_000_001)
+    if len(data)>20_000_000:raise ValueError("Video too large")
+    dest.write_bytes(data)
+    return dest
 def chapter(item,n):
-    # Static preview of the exact chapter composition.
-    with tempfile.TemporaryDirectory() as td:
-        path=Path(td)/"overlay.png";scene_overlay(item,n,path)
-        bg=Image.new("RGB",(1080,1920),INK)
-        bg.paste(photo_panel(visual(item["visuals"][n%len(item["visuals"])]),(1080,1032)),(0,0))
-        bg.paste(Image.open(path),(0,0),Image.open(path).getchannel("A"))
+    """Static composition preview; no posting."""
+    with tempfile.TemporaryDirectory() as tmp:
+        td=Path(tmp); bg=Image.new("RGB",(W,H),INK)
+        bg.paste(photo_panel(visual(item["visuals"][n%len(item["visuals"])]),(W,1180)),(0,0))
+        chrome=td/"chrome.png";answer=td/"answer.png"
+        fixed_chrome(item,n,chrome);answer_layer(item,n,answer)
+        for path in [chrome,answer]:
+            with Image.open(path) as layer:bg.paste(layer,(0,0),layer.getchannel("A"))
+        if n==4:
+            from motion_graphics import draw_frame
+            bg.paste(draw_frame(item,4,6),(72,330))
         return bg
-
-def music(path,seed,duration):
-    # Original, quiet cinematic ambient music. No copyrighted recordings.
-    rate=24000; samples=array.array("h"); rng=random.Random(seed)
-    root=rng.choice([130.81,146.83,164.81,196.0]); ratios=[1,1.25,1.5,2,1.125,1.5,1.25,1]
-    for n in range(rate*duration):
-        t=n/rate; phase=t%2.5; f=root*ratios[int(t/2.5)%len(ratios)]
-        env=min(1,phase*3)*math.exp(-phase*.85)
-        melody=.07*env*(math.sin(2*math.pi*f*t)+.25*math.sin(4*math.pi*f*t))
-        pad=.045*(math.sin(2*math.pi*root/2*t)+.55*math.sin(2*math.pi*root*.75*t))*(.65+.35*math.sin(t*.55))
-        fade=max(0,min(1,t/1.2,(duration-t)/1.8))
-        samples.append(int((melody+pad)*fade*32767))
-    with wave.open(str(path),"wb") as out:
-        out.setnchannels(1);out.setsampwidth(2);out.setframerate(rate);out.writeframes(samples.tobytes())
-
 def make_reel(item,path):
-    path=Path(path).resolve(); path.parent.mkdir(parents=True,exist_ok=True)
-    durations=(4,6,6,6,6,7)
-    fps=30
+    path=Path(path).resolve();path.parent.mkdir(parents=True,exist_ok=True);fps=30
+    durations=timing(item)
     images=[visual(v) for v in item["visuals"]]
     with tempfile.TemporaryDirectory() as tmp:
-        td=Path(tmp); clips=[]
+        td=Path(tmp);scene_files=[]
+        # Licensed footage, when available. If it fails, use verified photos
+        # with real motion graphics; never substitute an unrelated video.
+        footage=None
+        if item.get("clip"):
+            try:footage=video_asset(item["clip"],td)
+            except (OSError,ValueError):pass
         for n,seconds in enumerate(durations):
-            background=td/f"image{n}.jpg"; overlay=td/f"text{n}.png"; clip=td/f"scene{n}.mp4"
-            photo_panel(images[n%len(images)],(1080,1032)).save(background,quality=95)
-            scene_overlay(item,n,overlay)
-            # Slow photo motion; type and captions never move or zoom.
-            motion="min(1.085,1+on*0.00044)" if n%2==0 else "max(1,1.085-on*0.00044)"
-            vf=f"[0:v]scale=2160:2064,zoompan=z='{motion}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={fps*seconds}:s=1080x1032:fps={fps},pad=1080:1920:0:0:color=0x161916[bg];[bg][1:v]overlay=0:0:format=auto,format=yuv420p"
-            subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(background),"-i",str(overlay),"-filter_complex_threads","1","-filter_complex",vf,"-t",str(seconds),"-r",str(fps),"-c:v","libx264","-preset","veryfast","-crf","22","-threads","2","-an",str(clip)],check=True)
-            clips.append(clip)
-        listing=td/"concat.txt";listing.write_text("".join(f"file '{p}'\n" for p in clips))
-        wav=td/"original.wav";music(wav,item["title"],sum(durations))
-        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(listing),"-i",str(wav),"-c:v","copy","-c:a","aac","-b:a","128k","-ar","48000","-shortest","-movflags","+faststart",str(path)],check=True)
+            background=td/f"image{n}.jpg";chrome=td/f"chrome{n}.png";answer=td/f"answer{n}.png";scene=td/f"scene{n}.mp4"
+            fixed_chrome(item,n,chrome);answer_layer(item,n,answer)
+            use_footage=footage is not None and n in (0,2,3)
+            if use_footage:
+                args=["-stream_loop","-1","-i",str(footage)]
+                # Don't crop away the object. Footage is a context shot, not proof
+                # of any mechanism. Label the actual subject clearly.
+                base="[0:v]fps=30,scale=1080:1060:force_original_aspect_ratio=decrease,pad=1080:1180:(ow-iw)/2:(oh-ih)/2:color=0x0d1416,pad=1080:1920:0:0:color=0x0d1416[bg]"
+                note=td/f"note{n}.png";ov=Image.new("RGBA",(W,H),(0,0,0,0));d=ImageDraw.Draw(ov,"RGBA")
+                d.rounded_rectangle((72,800,915,870),radius=10,fill=(13,20,22,218))
+                paste_text(d,item["clip"]["description"],90,817,810,50,25,20,fill=PAPER)
+                ov.save(note)
+            else:
+                photo_panel(images[n%len(images)],(W,1180)).save(background,quality=95)
+                args=["-i",str(background)]
+                # Alternate zoom and directional travel; each shot is actually animated.
+                z="min(1.12,1+on*0.0006)" if n%2==0 else "max(1,1.12-on*0.0006)"
+                x="(iw-iw/zoom)*0.24" if n%2==0 else "(iw-iw/zoom)*0.76"
+                base=f"[0:v]scale=2160:2360,zoompan=z='{z}':x='{x}':y='ih/2-ih/zoom/2':d={fps*seconds}:s=1080x1180:fps={fps},pad=1080:1920:0:0:color=0x0d1416[bg]"
+            args+=["-i",str(chrome),"-i",str(answer)]
+            # Slide answers upwards as each question appears. Each scene has new motion,
+            # fast fades, and sequence-specific motion diagrams in the mechanism scene.
+            filters=[base,"[bg][1:v]overlay=0:0:format=auto[c]","[c][2:v]overlay=x=0:y='if(lt(t,0.42),32*(1-t/0.42),0)':format=auto[a]"]
+            last="a";idx=3
+            if use_footage:
+                args+=["-i",str(note)]
+                filters.append(f"[{last}][{idx}:v]overlay=0:0:format=auto[note]");last="note";idx+=1
+            if n==4:
+                from motion_graphics import render
+                diagram=td/"diagram.mp4"
+                render(item,diagram,seconds)
+                args+=["-i",str(diagram)]
+                filters.append(f"[{last}][{idx}:v]overlay=72:330:format=auto[diagram]");last="diagram";idx+=1
+            filters.append(f"[{last}]fade=t=in:st=0:d=0.14,fade=t=out:st={seconds-0.14}:d=0.14,format=yuv420p[v]")
+            subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y",*args,"-filter_complex_threads","1","-filter_complex",";".join(filters),"-map","[v]","-t",str(seconds),"-r",str(fps),"-c:v","libx264","-preset","veryfast","-crf","22","-threads","2","-an",str(scene)],check=True)
+            scene_files.append(scene)
+        listing=td/"concat.txt";listing.write_text("".join(f"file '{p}'\n" for p in scene_files))
+        song=ROOT/"assets"/"music"/(music_selection(item)+".m4a")
+        if not song.exists():raise ValueError("Licensed music asset missing")
+        total=sum(durations)
+        # Loud, controlled soundtrack without clipping; no room for original synthesis.
+        af=f"loudnorm=I=-14:TP=-1.5:LRA=8,aresample=48000,afade=t=in:st=0:d=0.25,afade=t=out:st={total-1}:d=1"
+        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(listing),"-i",str(song),"-map","0:v:0","-map","1:a:0","-c:v","copy","-af",af,"-c:a","aac","-b:a","192k","-ar","48000","-t",str(total),"-movflags","+faststart",str(path)],check=True)
