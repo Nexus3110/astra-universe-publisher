@@ -239,41 +239,88 @@ def make_preview(config):
 def local_day(config):
     return datetime.now(ZoneInfo(config["timezone"])).date().isoformat()
 
+# Exact one-time approval for the owner-requested early Mary Celeste Reel.
+# It expires at India midnight; normal schedules and the six-entry cap are
+# unchanged. No other date, title, slot, or manual request can use this path.
+OWNER_ONCE_DATE="2026-12-20"
+OWNER_ONCE_SLOT="7"
+OWNER_ONCE_PLAN="2026-12-21"
+OWNER_ONCE_TITLE="The Mary Celeste mystery: a ship without its crew"
+OWNER_ONCE_LINK="https://en.wikipedia.org/wiki/Mary_Celeste"
+OWNER_ONCE_KEY=OWNER_ONCE_DATE+":owner:"+OWNER_ONCE_SLOT
+
+def owner_once_item(config,history,slot,now):
+    try:
+        req=read_json(ROOT/".github/manual-post.json")
+        if (ROOT/".github/emergency-stop").read_text().strip()!="false" or (ROOT/".github/publisher-enabled").read_text().strip()!="true":
+            return None
+        if set(req)!={"mode","date","slot","plan_date","requested_at"}:
+            return None
+        if (req["mode"],req["date"],req["slot"],req["plan_date"])!=("owner_reel_once",OWNER_ONCE_DATE,OWNER_ONCE_SLOT,OWNER_ONCE_PLAN):
+            return None
+        if config["edition"]!="curiosity-v1" or config["max_posts_per_day"]!=6 or slot!=OWNER_ONCE_SLOT:
+            return None
+        if now.date().isoformat()!=OWNER_ONCE_DATE or OWNER_ONCE_KEY in history:
+            return None
+        requested=datetime.fromisoformat(req["requested_at"].replace("Z","+00:00"))
+        if requested.tzinfo is None or not 0<=(now-requested).total_seconds()<=1800:
+            return None
+        today=[r for k,r in history.items() if k.startswith(OWNER_ONCE_DATE+":")]
+        if len(today)!=6 or any(r.get("status")!="published" for r in today):
+            return None
+        item=load_plan(OWNER_ONCE_PLAN).get(OWNER_ONCE_SLOT)
+        if not valid_brief(item,"MYSTERIES & HISTORY",OWNER_ONCE_PLAN) or item["title"]!=OWNER_ONCE_TITLE or item["link"]!=OWNER_ONCE_LINK:
+            return None
+        ident=key_for(item["title"])
+        if any(r.get("item",{}).get("id")==ident or r.get("item",{}).get("title")==OWNER_ONCE_TITLE for r in history.values()):
+            return None
+        return dict(item,media_type="REELS",id=ident,explanation=item["what"])
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        return None
+
 def prepare(config, slot, manual=False, scheduled_day=None):
     if slot not in SLOT_IDS:
         print("Invalid daily slot; skipping.")
         return None
     history = read_json(HISTORY)
-    day = local_day(config)
-    if datetime.now(ZoneInfo(config["timezone"])) < datetime.fromisoformat(config["launch_at"]):
+    now = datetime.now(ZoneInfo(config["timezone"]))
+    day = now.date().isoformat()
+    if now < datetime.fromisoformat(config["launch_at"]):
         print("New editorial launch has not started; skipping.")
         return None
-    if due_slot(config, history, datetime.now(ZoneInfo(config["timezone"]))) != (day, slot) or (scheduled_day is not None and day != scheduled_day):
-        print("Scheduled slot is no longer eligible; skipping.")
-        return None
-    run_key = f"{day}:{slot}"
-    if run_key in history:
-        print("Slot already reserved or published; skipping to prevent duplicates.")
-        return None
-    max_per_day = min(len(SLOTS),int(config["max_posts_per_day"]))
-    if sum(k.startswith(day+":") for k in history) >= max_per_day:
-        print("Daily cap reached; skipping.")
-        return None
     if manual:
-        print("Legacy custom announcements are disabled for this editorial edition.")
-        return None
-    item = choose([], history,day,slot)
-    if not item:
-        print("No unique suitable content; skipping rather than fabricate or repeat.")
-        return None
-    if item.get("media_type") == "REELS":
-        filename = f"{day}-{slot}-{item['id']}.mp4"
-        from topic_reel import make_reel
-        make_reel(item, PUBLIC/filename)
+        item=owner_once_item(config,history,slot,now)
+        if item is None:
+            print("No eligible one-time owner approval; skipping.")
+            return None
+        run_key=OWNER_ONCE_KEY
     else:
-        filename = f"{day}-{slot}-{item['id']}.jpg"
-        render(item, PUBLIC/filename, config["brand"])
-    history[run_key] = {"status":"reserved","item":item,"file":f"public/{filename}","caption":caption(item)}
+        if due_slot(config,history,now)!=(day,slot) or (scheduled_day is not None and day!=scheduled_day):
+            print("Scheduled slot is no longer eligible; skipping.")
+            return None
+        run_key=f"{day}:{slot}"
+        if run_key in history:
+            print("Slot already reserved or published; skipping to prevent duplicates.")
+            return None
+        if sum(k.startswith(day+":") for k in history)>=min(len(SLOTS),int(config["max_posts_per_day"])):
+            print("Daily cap reached; skipping.")
+            return None
+        item=choose([],history,day,slot)
+        if not item:
+            print("No unique suitable content; skipping rather than fabricate or repeat.")
+            return None
+    if item.get("media_type")=="REELS":
+        filename=f"{day}-{'owner-' if manual else ''}{slot}-{item['id']}.mp4"
+        from topic_reel import make_reel
+        make_reel(item,PUBLIC/filename)
+    else:
+        filename=f"{day}-{slot}-{item['id']}.jpg"
+        render(item,PUBLIC/filename,config["brand"])
+    if manual and datetime.now(ZoneInfo(config["timezone"])).date().isoformat()!=OWNER_ONCE_DATE:
+        print("One-time owner request expired before reservation.")
+        return None
+    history[run_key]={"status":"reserved","item":item,"file":f"public/{filename}","caption":caption(item)}
+    if manual:history[run_key]["owner_exception"]="one-time early Reel; explicitly requested by owner"
     write_json(HISTORY,history)
     print(run_key)
     return run_key
@@ -367,6 +414,11 @@ def publish_reserved(run_key, repo, sha):
     if os.environ.get("PUBLISH_ENABLED","").lower() != "true":
         raise GraphError("Publishing is disabled")
     cfg=read_json(CONFIG)
+    if ":owner:" in run_key:
+        if (run_key!=OWNER_ONCE_KEY or record.get("item",{}).get("title")!=OWNER_ONCE_TITLE or
+            record.get("item",{}).get("link")!=OWNER_ONCE_LINK or record.get("item",{}).get("media_type")!="REELS" or
+            datetime.now(ZoneInfo(cfg["timezone"])).date().isoformat()!=OWNER_ONCE_DATE):
+            raise GraphError("One-time Reel authorization expired or invalid")
     plan=plan_for(cfg,run_key.rsplit(":",1)[-1])
     if not plan or not valid_brief(record["item"],plan["topic"],run_key.split(":")[0]):
         raise GraphError("Reservation does not meet current editorial rules")
@@ -396,6 +448,8 @@ def publish_reserved(run_key, repo, sha):
         write_json(HISTORY,history)
         # Recheck the remote emergency interlock again after media processing,
         # especially for reels, whose container can take minutes to finish.
+        if status == "publishing" and ":owner:" in run_key and datetime.now(ZoneInfo(cfg["timezone"])).date().isoformat()!=OWNER_ONCE_DATE:
+            raise GraphError("One-time Reel authorization expired before publication")
         if status == "publishing" and os.environ.get("GITHUB_ACTIONS") == "true":
             subprocess.run(["git","fetch","--no-tags","--depth=1","origin","refs/heads/main"],cwd=ROOT,check=True,timeout=25,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             gate = subprocess.check_output(["git","show","FETCH_HEAD:.github/emergency-stop"],cwd=ROOT,timeout=10,text=True).strip()
@@ -455,4 +509,5 @@ if __name__ == "__main__":
     except (GraphError,OSError,ValueError) as e:
         print(f"Stopped: {e if isinstance(e,GraphError) else type(e).__name__}",file=sys.stderr)
         sys.exit(1)
+
 
