@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 W,H=720,1280
-FPS=20
+FPS=24
 # Light editorial palette. Dark neutral ink is reserved for readable typography.
 BG=(250,248,244); INK=(255,253,249); PAPER=(53,51,48); TEAL=(83,105,108)
 GOLD=(124,99,69); MUTED=(101,98,93); PINK=(137,104,109); PURPLE=(131,109,124)
@@ -24,35 +24,23 @@ def font(size,bold=False):
 def smooth(x):
     x=max(0.,min(1.,x));return x*x*(3-2*x)
 
-def textwrap(d,s,x,y,w,size,maxheight,fill=PAPER,bold=False):
-    while size>=15:
-        f=font(size,bold);lines=[];line=""
-        for word in s.split():
-            q=(line+" "+word).strip()
-            if line and d.textlength(q,font=f)>w:lines.append(line);line=word
-            else:line=q
-        if line:lines.append(line)
-        lineh=int(size*1.2)
-        if len(lines)*lineh<=maxheight and all(d.textlength(q,font=f)<=w for q in lines):
-            for i,q in enumerate(lines):d.text((x,y+i*lineh),q,font=f,fill=fill)
-            return
-        size-=1
-    raise ValueError("Animation text exceeds safe area")
+# Illustration primitives intentionally do not draw captions or explanatory text.
+# Keep the helper signatures so the older subject-specific drawings stay usable.
+def textwrap(*args,**kwargs):
+    return None
 
-def center(d,s,x,y,size=24,fill=PAPER,bold=True):
-    d.text((x,y),s,font=font(size,bold),fill=fill,anchor="mt")
+def center(*args,**kwargs):
+    return None
 
-def dot(d,x,y,r,c): d.ellipse((x-r,y-r,x+r,y+r),fill=c)
+def dot(d,x,y,r,c,outline=None,width=1): d.ellipse((x-r,y-r,x+r,y+r),fill=c,outline=outline,width=width)
 
 def line_arrow(d,a,b,col=TEAL,width=5):
     d.line((a,b),fill=col,width=width)
     an=math.atan2(b[1]-a[1],b[0]-a[0]);r=14
     d.polygon([b,(b[0]-r*math.cos(an-.5),b[1]-r*math.sin(an-.5)),(b[0]-r*math.cos(an+.5),b[1]-r*math.sin(an+.5))],fill=col)
 
-def label(d,s,x,y,fill=TEAL):
-    f=font(20,True);width=d.textlength(s,font=f)+28
-    d.rounded_rectangle((x-width/2,y,x+width/2,y+40),radius=11,fill=INK,outline=fill,width=2)
-    center(d,s,x,y+8,20,fill)
+def label(*args,**kwargs):
+    return None
 
 @lru_cache(maxsize=1)
 def background():
@@ -64,21 +52,21 @@ def background():
 
 def chrome(im,item,n,t,duration):
     d=ImageDraw.Draw(im)
+    # Brand and source only. No subtitles, English explanations or Hindi text.
+    # Context markers distinguish myth and hypothetical scenarios from fact.
     d.text((40,55),"ASTRA UNIVERSE",font=font(23,True),fill=PAPER)
-    d.text((40,90),item["topic"],font=font(17,True),fill=TEAL)
-    if item["category"]=="HYPOTHETICAL":d.text((40,113),"THOUGHT EXPERIMENT",font=font(15,True),fill=GOLD)
-    if item["category"]=="MYTHOLOGY":d.text((40,113),"HINDU SACRED NARRATIVE",font=font(15,True),fill=GOLD)
+    if item["category"]=="HYPOTHETICAL":
+        d.text((40,91),"THOUGHT EXPERIMENT",font=font(15,True),fill=GOLD)
+    if item["category"]=="MYTHOLOGY":
+        d.text((40,91),"SACRED NARRATIVE",font=font(15,True),fill=GOLD)
     for i in range(7):
-        x=40+i*91;d.rounded_rectangle((x,147,x+80,152),radius=3,fill=BORDER)
+        x=40+i*91;d.rounded_rectangle((x,136,x+80,142),radius=3,fill=BORDER)
         portion=1 if i<n else min(1,t/duration) if i==n else 0
-        if portion>0:d.rounded_rectangle((x,147,x+80*portion,152),radius=3,fill=TEAL)
-    d.line((40,854,680,854),fill=BORDER,width=2)
-    d.text((40,878),QUESTIONS[n],font=font(22,True),fill=TEAL)
-    size=40 if n==0 else 35
-    textwrap(d,item["story"][KEYS[n]],40,922,625,size,210,bold=True)
-    d.text((40,1164),"@astraa.universe",font=font(18,True),fill=MUTED)
-    if n==6:d.text((40,1136),"Source: "+item["source"][:42],font=font(17),fill=MUTED)
-    d.text((40,810),"SYMBOLIC ILLUSTRATION OF THE STORY" if item["category"]=="MYTHOLOGY" else "CONCEPTUAL ANIMATION • NOT TO SCALE",font=font(14,True),fill=MUTED)
+        if portion>0:d.rounded_rectangle((x,136,x+80*portion,142),radius=3,fill=TEAL)
+    d.text((40,1145),"@astraa.universe",font=font(17,True),fill=MUTED)
+    d.text((680,1145),item["source"][:42],font=font(16),fill=MUTED,anchor="ra")
+    # Small conceptual-art disclosure stays out of the main illustration.
+    d.text((40,1171),"ILLUSTRATION",font=font(12,True),fill=MUTED)
 
 def onion(d,x,y,r,cut=0.):
     # Cutaway onion: shaded concentric rings, root fibers and cut surfaces.
@@ -286,6 +274,85 @@ def samudra_scene(d,n,t,duration):
 
 def actor_icon(d,kind,x,y,r,c,t):
     """Symbolic, animated visual vocabulary; never pretend to be measured footage."""
+    # Specific, recognisable subjects rather than a generic rectangle.
+    from motion_visuals import ship,lifeboat,ice_floe,glacier,crate,barrel,flamingo,shrimp
+    if kind=="ship":ship(d,x,y+r*.6,r/132,t);return
+    if kind=="boat":lifeboat(d,x,y,r/65);return
+    if kind=="ice":ice_floe(d,x,y,r,t*.1);return
+    if kind=="glacier":glacier(d,x,y+r*.5,r/145);return
+    if kind=="crate":crate(d,x,y,r/40);return
+    if kind=="barrel":barrel(d,x,y,r/50);return
+    if kind=="bird":
+        q=.35*math.sin(t*5)
+        d.ellipse((x-r*.42,y-r*.32,x+r*.5,y+r*.27),fill=c)
+        dot(d,x+r*.45,y-r*.22,r*.19,c)
+        d.polygon([(x+r*.56,y-r*.25),(x+r*.86,y-r*.15),(x+r*.56,y-r*.09)],fill=GOLD)
+        for side in (-1,1):
+            d.polygon([(x,y),(x-r*.5,y+side*r*.2),(x-r*.8,y+side*(r*.8+q*r)),(x-r*.2,y+side*r*.42)],fill=c)
+        return
+    if kind=="fish":
+        d.ellipse((x-r*.62,y-r*.42,x+r*.62,y+r*.42),fill=c)
+        d.polygon([(x-r*.45,y),(x-r*.95,y-r*.5),(x-r*.95,y+r*.5)],fill=c);dot(d,x+r*.34,y-r*.12,r*.07,WHITE);return
+    if kind=="feather":
+        d.line((x-r*.52,y+r*.9,x+r*.5,y-r*.9),fill=c,width=5)
+        for j in range(16):
+            q=j/16;xx=x-r*.48+r*q;yy=y+r*.8-1.6*r*q
+            d.line((xx,yy,xx-r*.34*math.sin(q*math.pi),yy-r*.28),fill=c,width=5)
+            d.line((xx,yy,xx+r*.2*math.sin(q*math.pi),yy-r*.35),fill=c,width=5)
+        return
+    if kind in ("rain","cloud"):
+        for dx,dy,rr in [(-.48,.1,.4),(0,-.2,.55),(.48,.1,.4)]:dot(d,x+dx*r,y+dy*r,rr*r,c)
+        if kind=="rain":
+            for i in range(8):
+                xx=x-r*.75+i*r*.2;yy=y+r*.3+(t*.8+i*.17)%1*r*.75
+                d.line((xx,yy,xx-r*.11,yy+r*.19),fill=TEAL,width=4)
+        return
+    if kind in ("tree","seed"):
+        if kind=="tree":
+            d.rounded_rectangle((x-r*.11,y-r*.1,x+r*.11,y+r*.9),radius=4,fill=GOLD)
+            for j in range(5):
+                a=j*math.tau/5;dot(d,x+r*.36*math.cos(a),y-r*.28+r*.36*math.sin(a),r*.45,c)
+        else:
+            d.ellipse((x-r*.4,y-r*.5,x+r*.4,y+r*.6),fill=GOLD,outline=MUTED,width=3)
+            q=smooth(t/2);d.line((x,y-r*.1,x,y-r*.85*q),fill=TEAL,width=6)
+            d.ellipse((x,y-r*.85*q-r*.23,x+r*.45,y-r*.85*q),fill=TEAL)
+        return
+    if kind=="moon":
+        dot(d,x,y,r*.82,(211,210,201),MUTED,2)
+        for xx,yy,rr in [(-.28,-.12,.16),(.22,.4,.2),(.32,-.35,.1)]:dot(d,x+xx*r,y+yy*r,rr*r,BORDER)
+        return
+    if kind=="building":
+        d.rectangle((x-r*.60,y-r*.85,x+r*.60,y+r*.85),fill=SAND,outline=c,width=4)
+        for i in range(3):
+            for j in range(4):
+                xx=x-r*.42+i*r*.34;yy=y-r*.65+j*r*.36
+                d.rectangle((xx,yy,xx+r*.16,yy+r*.17),fill=c)
+        return
+    if kind=="fire":
+        for i in range(3):
+            a=(t*3+i)%1
+            d.polygon([(x-r*.78+i*.4*r,y+r*.65),(x-r*.5+i*.4*r,y-r*.3-a*r*.6),(x-r*.1+i*.35*r,y+r*.65)],fill=GOLD if i!=1 else PINK)
+        return
+    if kind=="insect":
+        for side in (-1,1):
+            for j in range(3):
+                yy=y-r*.3+j*r*.3;d.line((x,yy,x+side*r*.72,yy-r*.25+math.sin(t*6+j)*r*.12),fill=c,width=5)
+        for j in range(3):dot(d,x,y-r*.45+j*r*.45,r*(.32 if j==1 else .24),c)
+        return
+    if kind=="shell":
+        for i in range(8):
+            a=t*.06+i*math.tau/8
+            d.arc((x-r*.8,y-r*.8,x+r*.8,y+r*.8),math.degrees(a),math.degrees(a)+35,fill=c,width=12)
+        dot(d,x,y,r*.23,GOLD);return
+    if kind=="telescope":
+        d.line((x-r*.5,y+r*.68,x+r*.18,y-r*.13,x+r*.5,y+r*.68),fill=c,width=7)
+        d.line((x-r*.65,y+r*.12,x+r*.65,y-r*.65),fill=c,width=max(8,int(r*.35)))
+        return
+    if kind=="compass":
+        dot(d,x,y,r*.86,INK,c,5);a=t*.36
+        for sign in (-1,1):
+            d.polygon([(x+sign*r*.72*math.cos(a),y+sign*r*.72*math.sin(a)),(x+r*.17*math.cos(a+math.pi/2),y+r*.17*math.sin(a+math.pi/2)),(x-r*.17*math.cos(a+math.pi/2),y-r*.17*math.sin(a+math.pi/2))],fill=GOLD if sign==1 else c)
+        return
     if kind=="eye":eye(d,x,y,r,t*.3);return
     if kind in ("atom","cell","spark","light"):
         molecule(d,x,y,r*.56,t,c);return
@@ -330,59 +397,100 @@ def actor_icon(d,kind,x,y,r,c,t):
     d.line((x-r*.39,y,x+r*.39,y),fill=c,width=6)
 
 def scripted_scene(d,s,t,duration):
+    """Kinetic, large-scale visual choreography driven by each scene's actors."""
     actors=s["actors"];count=len(actors);kind=s["kind"]
-    centers=[180,540] if count==2 else [130,360,590]
-    colors=(TEAL,GOLD,PINK);r=79 if count==2 else 66
-    for i,(x,a) in enumerate(zip(centers,actors)):
-        appear=smooth((t-i*.42)/.6);yy=455+35*(1-appear)
-        d.ellipse((x-r-15,yy-r-15,x+r+15,yy+r+15),fill=(244,239,230),outline=BORDER,width=3)
-        actor_icon(d,a["icon"],x,yy,r*.92,colors[i],t)
-        textwrap(d,a["label"],int(x-103),593,206,24,85,fill=PAPER,bold=True)
-        if i<count-1:
-            b=centers[i+1];line_arrow(d,(x+r+20,455),(b-r-20,455),colors[i],4)
-            if kind in ("transfer","reaction","sequence","reveal","timeline"):
-                drift(d,(x+r+15,455),(b-r-15,455),t,7,GOLD)
+    p=smooth(t/duration);colors=(TEAL,GOLD,PINK)
+    d.rounded_rectangle((28,174,692,1107),radius=32,fill=(249,246,239),outline=BORDER,width=2)
+    if kind=="orbit":
+        center_x,center_y=360,645
+        actor_icon(d,actors[0]["icon"],center_x,center_y,121,colors[0],t)
+        for i,a in enumerate(actors[1:]):
+            rr=235-i*42;phase=t*.55+i*math.pi
+            d.ellipse((center_x-rr,center_y-rr*.86,center_x+rr,center_y+rr*.86),outline=BORDER,width=3)
+            actor_icon(d,a["icon"],center_x+rr*math.cos(phase),center_y+rr*.86*math.sin(phase),58,colors[i+1],t)
+        return
+    if kind=="compare":
+        ys=[435,849] if count==2 else [345,640,935]
+        for i,(y,a) in enumerate(zip(ys,actors)):
+            d.rounded_rectangle((62,y-132,658,y+132),radius=30,fill=INK,outline=BORDER,width=2)
+            actor_icon(d,a["icon"],360+18*math.sin(t*.8+i),y,105,colors[i],t)
+            if i<count-1:d.line((90,y+204,630,y+204),fill=BORDER,width=2)
+        return
     if kind=="reaction":
-        pulse=20+(t*45)%80
-        d.ellipse((360-pulse,344-pulse,360+pulse,344+pulse),outline=TEAL,width=3)
-    elif kind=="orbit":
-        d.arc((90,275,630,495),180,360,fill=MUTED,width=3);q=t*.6;dot(d,360+270*math.cos(q),385+110*math.sin(q),10,GOLD)
-    elif kind=="compare":d.line((360,330,360,550),fill=MUTED,width=3)
-    elif kind=="timeline":
-        d.line((115,710,605,710),fill=TEAL,width=4);dot(d,115+490*min(1,t/duration),710,9,GOLD)
+        # Reactants visually converge; the last actor emerges as the product.
+        from math import sin
+        result=actors[-1]
+        starts=((190,410),(530,410))
+        for i,a in enumerate(actors[:-1]):
+            x,y=starts[i];q=smooth(t/(duration*.55))
+            x=x+(360-x)*q;y=y+150*q
+            actor_icon(d,a["icon"],x,y,92*(1-.3*q),colors[i],t)
+        for j in range(12):
+            phase=(t*.6+j/12)%1
+            dot(d,360+(65+phase*155)*math.cos(j*2.4),560+(45+phase*95)*math.sin(j*2.4),4,GOLD)
+        q=smooth((t-duration*.25)/(duration*.55))
+        if q>0:actor_icon(d,result["icon"],360,865-50*(1-q),96*q+8,colors[count-1],t)
+        return
+    ys=[410,858] if count==2 else [330,640,950]
+    for i,(y,a) in enumerate(zip(ys,actors)):
+        q=smooth((t-i*duration*.15)/max(.3,duration*.24))
+        if q<.01:continue
+        x=360+16*math.sin(t*.95+i)
+        r=(112 if count==2 else 91)*(.68+.32*q)
+        d.ellipse((x-r-20,y-r-20,x+r+20,y+r+20),fill=(238,232,220),outline=BORDER,width=2)
+        actor_icon(d,a["icon"],x,y,r,colors[i],t)
+        if i<count-1:
+            a0=(360,y+r+31);b0=(360,ys[i+1]-(112 if count==2 else 91)-30)
+            if b0[1]>a0[1]:
+                line_arrow(d,a0,b0,colors[i],5)
+                drift(d,a0,b0,t,10,GOLD)
+        if kind=="reveal":
+            ring=r+20+(t*40)%39
+            d.ellipse((x-ring,y-ring,x+ring,y+ring),outline=BORDER,width=2)
+    if kind=="timeline":
+        d.line((97,314,97,990),fill=BORDER,width=4)
+        dot(d,97,314+676*p,10,GOLD)
+        for y in ys:dot(d,97,y,6,TEAL)
 
 def generic_scene(im,d,item,n,t,duration,photos):
-    # Source photographs remain context, but are animated as moving panels.
-    # Every chapter visually advances an evidence/causal sequence; no invented footage.
-    step=min(2,max(0,(n-1)//2));photo=photos[step%len(photos)]
-    z=1+.07*smooth(t/duration);sz=(int(584*z),int(349*z));p=ImageOps.fit(photo,sz,method=Image.Resampling.BILINEAR)
-    px=(sz[0]-584)//2;py=(sz[1]-349)//2;p=p.crop((px,py,px+584,py+349))
-    mask=Image.new("L",(584,349));ImageDraw.Draw(mask).rounded_rectangle((0,0,583,348),radius=22,fill=255)
-    offset=int(14*(1-smooth(t/.6)));im.paste(p,(68,216+offset),mask)
-    d.rounded_rectangle((68,216+offset,652,565+offset),radius=22,outline=TEAL,width=3)
-    # Causal flow steps move into view and progress across the diagram.
-    centers=(130,360,590)
-    for i,x in enumerate(centers):
-        active=i<=step or n>=4;dot(d,x,637,22,TEAL if active else (174,168,159));center(d,str(i+1),x,624,21,BG)
-        if i<2:
-            line_arrow(d,(x+27,637),(centers[i+1]-28,637),TEAL if active else MUTED,4)
-            xx=x+30+((t*.5+i*.3)%1)*(centers[i+1]-x-60);dot(d,xx,637,5,GOLD)
-        textwrap(d,item["flow"][i],x-102,677,204,22,75,fill=PAPER if active else MUTED,bold=True)
+    # Older fallback briefs without storyboard data: visual evidence receives
+    # a full-frame pan with an animated focus; never show written explanations.
+    if not photos:raise ValueError("A visual-only Reel needs motion or photo references")
+    photo=photos[min(len(photos)-1,n*len(photos)//7)]
+    z=1.0+.12*smooth(t/duration);sz=(int(644*z),int(884*z))
+    pic=ImageOps.fit(photo,sz,method=Image.Resampling.BILINEAR)
+    px=int((sz[0]-644)*(.2+.6*smooth(t/duration)));py=(sz[1]-884)//2
+    pic=pic.crop((px,py,px+644,py+884))
+    mask=Image.new("L",(644,884));ImageDraw.Draw(mask).rounded_rectangle((0,0,643,883),radius=26,fill=255)
+    im.paste(pic,(38,188),mask)
+    d.rounded_rectangle((38,188,682,1072),radius=26,outline=BORDER,width=3)
 
 def frame(item,n,t,duration,photos):
+    from motion_visuals import draw_topic
     im=background().copy();d=ImageDraw.Draw(im)
     mode=item.get("diagram","flow")
-    if mode=="onion":onion_scene(d,n,t,duration)
-    elif mode=="light":ocean_scene(d,n,t,duration)
-    elif mode=="moon":moon_scene(d,n,t,duration)
-    elif mode=="samudra":samudra_scene(d,n,t,duration)
-    elif item.get("motion"):scripted_scene(d,item["motion"][n],t,duration)
+    if draw_topic(im,item,n,t,duration):
+        pass
+    elif mode in {"onion","light","moon","samudra"}:
+        # Scale the legacy custom illustrations into the newly freed space,
+        # retaining the light colour scheme and all original subject motion.
+        if mode=="onion":onion_scene(d,n,t,duration)
+        elif mode=="light":ocean_scene(d,n,t,duration)
+        elif mode=="moon":moon_scene(d,n,t,duration)
+        else:samudra_scene(d,n,t,duration)
+        crop=im.crop((16,180,704,800))
+        # Preserve the aspect ratio instead of stretching the actual diagram.
+        enlarged=ImageOps.contain(crop,(704,930),Image.Resampling.BICUBIC)
+        im=background().copy()
+        im.paste(enlarged,((W-enlarged.width)//2,174+(930-enlarged.height)//2))
+    elif item.get("motion"):
+        scripted_scene(d,item["motion"][n],t,duration)
     else:generic_scene(im,d,item,n,t,duration,photos)
     chrome(im,item,n,t,duration)
     return im
 
 def render_animation(item,path,durations,photos):
-    # 20 unique frames/sec, rendered from scratch; output 30fps H.264 vertical.
+    # 24 unique frames/sec, rendered from scratch; output 30fps H.264 vertical.
     command=["ffmpeg","-hide_banner","-loglevel","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-an","-vf","scale=1080:1920:flags=lanczos,fps=30,format=yuv420p","-c:v","libx264","-preset","veryfast","-crf","21","-threads","2",str(path)]
     proc=subprocess.Popen(command,stdin=subprocess.PIPE)
     try:
@@ -391,3 +499,4 @@ def render_animation(item,path,durations,photos):
     finally:proc.stdin.close()
     if proc.wait()!=0:raise RuntimeError("Full-frame animation render failed")
     return Path(path)
+

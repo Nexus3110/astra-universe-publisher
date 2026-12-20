@@ -212,11 +212,7 @@ def caption(item):
     if item["category"]=="MYTHOLOGY": parts.append("A traditional sacred narrative, not a verified historical event.")
     if item["category"]=="ORIGINAL QUOTE": parts.append("Original Astra Universe quote; not attributed to a public figure.")
     is_reel = item.get("media_type")=="REELS" or "story" in item
-    if is_reel:
-        story=item["story"]
-        parts += [f"{k.capitalize()}? {story[k]}" for k in ("what","where","when","how","why")]
-        parts += ["Key takeaway: "+story["takeaway"]]
-    else:
+    if not is_reel:
         parts += [item[f] for f in ("what","how","why","example","fact")]
     if is_reel:
         parts += [music_credit(item)]
@@ -459,3 +455,4 @@ if __name__ == "__main__":
     except (GraphError,OSError,ValueError) as e:
         print(f"Stopped: {e if isinstance(e,GraphError) else type(e).__name__}",file=sys.stderr)
         sys.exit(1)
+

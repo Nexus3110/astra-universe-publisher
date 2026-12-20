@@ -10,7 +10,7 @@ CATEGORIES={"HISTORY","MYSTERY","FACT","NATURE","HYPOTHETICAL","PHILOSOPHY","ORI
 STORY_KEYS=("hook","what","where","when","how","why","takeaway")
 REEL_TOPICS={"MYSTERIES & HISTORY","INTERESTING FACTS","EARTH & NATURE","WHAT IF SCENARIOS"}
 MOTION_KINDS={"transfer","reaction","timeline","orbit","compare","reveal","sequence"}
-MOTION_ICONS={"object","atom","eye","wave","star","clock","map","book","plant","animal","human","planet","mountain","light","lock","gear","stone","water","sun","spark","cell","document","magnifier"}
+MOTION_ICONS={"object","atom","eye","wave","star","clock","map","book","plant","animal","human","planet","mountain","light","lock","gear","stone","water","sun","spark","cell","document","magnifier","ship","boat","bird","ice","glacier","crate","barrel","feather","fish","cloud","tree","moon","building","fire","seed","insect","rain","shell","telescope","compass"}
 LICENSES={"PD","CC0","CC BY 2.0","CC BY 3.0","CC BY 4.0"}
 def valid_visual(v,video=False):
     return (isinstance(v,dict) and isinstance(v.get("file"),str) and 1<=len(v["file"])<=180
@@ -75,3 +75,4 @@ def load_plan(day):
         return data if isinstance(data,dict) else {}
     except (OSError,ValueError): return {}
 def fallback_briefs(): return json.loads((ROOT/"editorial/fallback.json").read_text(encoding="utf-8"))
+

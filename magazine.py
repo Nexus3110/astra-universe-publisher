@@ -91,44 +91,9 @@ def music_credit(item):
     url="https://commons.wikimedia.org/wiki/File:"+urllib.parse.quote(src.replace(" ","_"),safe="")
     return f"Music: {title} — {artist} (CC0, excerpt) {url}"
 def timing(item):
-    # Give readers ~2.7 words/second and a little breathing room.
-    story=item["story"]
-    durations=[max(5,min(9,math.ceil(len(story[k].split())/2.7)+1)) for k in STORY_KEYS]
-    if sum(durations)>60:
-        while sum(durations)>60:
-            j=max(range(len(durations)),key=lambda i:durations[i]);durations[j]-=1
-    return durations
-LABELS=("THE QUESTION","WHAT?","WHERE?","WHEN?","HOW?","WHY?","REMEMBER THIS")
-W,H=1080,1920
-SAFE=860
-def fixed_chrome(item,n,path):
-    im=Image.new("RGBA",(W,H),(0,0,0,0));d=ImageDraw.Draw(im,"RGBA")
-    # Use a transparent gradient, not a static text wall. Photo/footage stays visible.
-    for y in range(H):
-        if y<250:
-            a=int(220*(1-y/280))
-        elif y<770: a=0
-        elif y<1200:a=int(250*(y-770)/430)
-        else:a=255
-        if a: d.line((0,y,W,y),fill=(13,20,22,a))
-    d.text((72,116),"ASTRA UNIVERSE",font=typeface(31,True),fill=PAPER)
-    d.text((72,162),item["topic"],font=typeface(24,True),fill=GOLD)
-    if item["category"]=="HYPOTHETICAL":
-        d.text((72,210),"THOUGHT EXPERIMENT",font=typeface(23,True),fill=GOLD)
-    for j in range(7):
-        d.rounded_rectangle((72+j*114,263,169+j*114,271),radius=4,fill=GOLD if j<=n else (215,215,195,90))
-    d.text((72,1593),"@astraa.universe",font=typeface(25,True),fill=GOLD)
-    if n==6:
-        paste_text(d,item["source"],72,1539,850,43,24,20,fill=MUTED)
-    im.save(path)
-def answer_layer(item,n,path):
-    im=Image.new("RGBA",(W,H),(0,0,0,0));d=ImageDraw.Draw(im,"RGBA")
-    # Explicit reader questions, large sans-serif, short answer with a clear hierarchy.
-    d.rounded_rectangle((72,1038,72+int(d.textlength(LABELS[n],font=typeface(34,True)))+42,1098),radius=18,fill=(215,173,102,255))
-    d.text((94,1048),LABELS[n],font=typeface(34,True),fill=INK)
-    answer=item["story"][STORY_KEYS[n]]
-    paste_text(d,answer,72,1125,SAFE,380,76 if n==0 else 61,43,fill=PAPER,bold=True)
-    im.save(path)
+    # Hindi voice drives the duration; no on-screen copy to read.
+    script=item["narration_hi"]
+    return [max(5,min(8,math.ceil(len(script[k].split())/3.0))) for k in STORY_KEYS]
 def video_asset(v,td):
     if not valid_visual(v,video=True):raise ValueError("Unapproved video")
     key=hashlib.sha256(v["file"].encode()).hexdigest()
@@ -173,3 +138,4 @@ def make_reel(item,path):
             "[voice][music]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.85:level=0,"
             "loudnorm=I=-14:TP=-1.5:LRA=8,aresample=48000[audio]")
         subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(animation),"-i",str(song),"-i",str(speech),"-filter_complex",af,"-map","0:v:0","-map","[audio]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-t",str(total),"-movflags","+faststart",str(path)],check=True)
+
