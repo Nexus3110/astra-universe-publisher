@@ -66,7 +66,7 @@ class Curiosity(unittest.TestCase):
         self.assertTrue(all(t>=9/tempo+.75 for t in times))
         self.assertGreater(tempo,1)
         with self.assertRaises(ValueError): scene_timing([60]*7,[9]*7)
-        item=load_plan("2026-12-20")["9"]
+        item={"diagram":"onion","story":{"how":"syn-propanethial-S-oxide, a volatile irritant"}}
         self.assertIn("volatile irritant",speech_text(item,"how"))
         self.assertNotIn("syn-propanethial",speech_text(item,"how"))
     def test_full_animation_and_script_schema(self):
@@ -92,6 +92,16 @@ class Curiosity(unittest.TestCase):
         for color in (PAPER,TEAL,GOLD,MUTED):
             for backdrop in (BG,INK,(241,239,233)):
                 self.assertGreater((lum(backdrop)+.05)/(lum(color)+.05),4.5)
+    def test_wikipedia_source_and_mythology(self):
+        plan=load_plan("2026-12-20")
+        for item in plan.values():
+            self.assertTrue(valid_brief(item,item["topic"]))
+            self.assertFalse(valid_brief(dict(item,source="Unknown"),item["topic"]))
+            self.assertFalse(valid_brief(dict(item,link="https://example.org/wiki/Test"),item["topic"]))
+        item=plan["9"]
+        self.assertEqual(item["category"],"MYTHOLOGY")
+        self.assertIn("traditional sacred narrative",p.caption(item))
+        self.assertIn("#SamudraManthan",p.caption(item))
     def test_old_or_future_slot_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             hist=Path(td)/"history.json";p.write_json(hist,{})

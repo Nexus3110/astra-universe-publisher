@@ -67,6 +67,7 @@ def chrome(im,item,n,t,duration):
     d.text((40,55),"ASTRA UNIVERSE",font=font(23,True),fill=PAPER)
     d.text((40,90),item["topic"],font=font(17,True),fill=TEAL)
     if item["category"]=="HYPOTHETICAL":d.text((40,113),"THOUGHT EXPERIMENT",font=font(15,True),fill=GOLD)
+    if item["category"]=="MYTHOLOGY":d.text((40,113),"HINDU SACRED NARRATIVE",font=font(15,True),fill=GOLD)
     for i in range(7):
         x=40+i*91;d.rounded_rectangle((x,147,x+80,152),radius=3,fill=BORDER)
         portion=1 if i<n else min(1,t/duration) if i==n else 0
@@ -77,7 +78,7 @@ def chrome(im,item,n,t,duration):
     textwrap(d,item["story"][KEYS[n]],40,922,625,size,210,bold=True)
     d.text((40,1164),"@astraa.universe",font=font(18,True),fill=MUTED)
     if n==6:d.text((40,1136),"Source: "+item["source"][:42],font=font(17),fill=MUTED)
-    d.text((40,810),"CONCEPTUAL ANIMATION • NOT TO SCALE",font=font(14,True),fill=MUTED)
+    d.text((40,810),"SYMBOLIC ILLUSTRATION OF THE STORY" if item["category"]=="MYTHOLOGY" else "CONCEPTUAL ANIMATION • NOT TO SCALE",font=font(14,True),fill=MUTED)
 
 def onion(d,x,y,r,cut=0.):
     # Cutaway onion: shaded concentric rings, root fibers and cut surfaces.
@@ -208,6 +209,81 @@ def moon_scene(d,n,t,duration):
     if n==4:line_arrow(d,(mx,my),(x,y),GOLD,3)
     label(d,"EARTH",340,645,TEAL);center(d,"Moon gravity • tides • axial tilt",360,739,21,MUTED)
 
+def nectar_vessel(d,x,y,scale=1,poison=False):
+    # Symbolic vessel, not a claimed historical artefact.
+    c=(190,178,167) if poison else (223,200,158)
+    w=65*scale
+    d.ellipse((x-w,y-32*scale,x+w,y+70*scale),fill=c,outline=GOLD,width=3)
+    d.rounded_rectangle((x-w*.55,y-50*scale,x+w*.55,y-20*scale),radius=7,fill=c,outline=GOLD,width=3)
+    d.ellipse((x-w*.62,y-57*scale,x+w*.62,y-37*scale),fill=INK,outline=GOLD,width=3)
+    d.arc((x-w*.7,y-12*scale,x+w*.7,y+46*scale),10,170,fill=GOLD,width=3)
+
+def samudra_scene(d,n,t,duration):
+    """Respectful diagram of the narrated Puranic tale; not historical footage."""
+    water=(167,183,185); rock=(215,204,187); edge=(136,124,105); cord=(143,117,82)
+    phase=math.sin(t*2.1); appear=smooth(t/2.2)
+    if n==5 or n==6:
+        # The emergence of two very different outcomes is represented with pots.
+        center(d,"TREASURES AND DANGERS OF THE CHURNING",360,220,21,GOLD)
+        for i,(x,title,c) in enumerate(((190,"HALAHALA",MUTED),(530,"AMRITA",GOLD))):
+            y=465+35*(1-smooth((t-i*.7)/1.5))
+            nectar_vessel(d,x,y,1.25,i==0)
+            for j in range(5):
+                a=j*math.tau/5+t*.7
+                dot(d,x+math.cos(a)*106,y+math.sin(a)*87,3,c)
+            label(d,title,x,615,c)
+            center(d,"Poison" if i==0 else "Nectar of immortality",x,666,20,c,False)
+        if n==5:
+            center(d,"Shiva protects",190,719,22,PAPER)
+            center(d,"Dhanvantari emerges",530,719,22,PAPER)
+        else: center(d,"Two outcomes in the traditional story",360,734,23,MUTED)
+        return
+    # Continuous water motion, a rotating mountain and a serpent rope.
+    center(d,"THE OCEAN OF MILK",360,207,24,GOLD)
+    for j in range(6):
+        y=554+j*27
+        pts=[(x,y+8*math.sin(x/32+t*1.75+j*.87)) for x in range(52,670,4)]
+        d.line(pts,fill=water,width=3)
+    sink=45*math.sin(math.pi*min(1,t/duration)) if n==3 else 0
+    shift=12*phase if n==4 else 0
+    base=563+sink;cx=360+shift
+    d.polygon([(cx-134,base),(cx-88,base-125),(cx-48,base-148),(cx+3,base-268),(cx+58,base-188),(cx+102,base-115),(cx+134,base)],fill=rock,outline=edge,width=3)
+    for xx,yy in [(-78,-103),(-24,-150),(35,-122),(80,-56)]:
+        d.line((cx+xx,base+yy,cx+xx+27*phase,base+yy+38),fill=edge,width=3)
+    if n in (0,2,3,4):
+        # Kurma's shell becomes visible underneath the descending mountain.
+        r=1 if n!=3 else smooth((t-.45)/1.6)
+        ty=base+37+24*(1-r)
+        d.ellipse((cx-114,ty-39,cx+104,ty+39),fill=(188,191,169),outline=TEAL,width=4)
+        d.arc((cx-85,ty-33,cx+85,ty+35),180,360,fill=TEAL,width=3)
+        for off in (-48,0,48):d.line((cx+off,ty-33,cx+off*.7,ty+15),fill=TEAL,width=2)
+        d.ellipse((cx+86,ty-9,cx+143,ty+25),fill=(188,191,169),outline=TEAL,width=3)
+        dot(d,cx+130,ty+2,3,PAPER)
+        label(d,"KURMA",360,715,TEAL)
+    # Rope oscillates around the mountain as the teams pull.
+    if n in (0,2,4):
+        y=base-108
+        pts=[(x,y+15*math.sin((x-cx)/34+t*2.1)) for x in range(65,656,3)]
+        d.line(pts,fill=cord,width=14);d.line(pts,fill=(213,189,144),width=6)
+        for j in range(3):
+            d.arc((cx-94,y-33+j*24,cx+94,y+31+j*24),0,180,fill=cord,width=9)
+        dot(d,649,y+15*math.sin((649-cx)/34+t*2.1),12,cord)
+        dot(d,653,y+15*math.sin((649-cx)/34+t*2.1)-3,2,PAPER)
+        label(d,"VASUKI",360,258,GOLD)
+    if n in (0,1,4):
+        for side,name in ((-1,"DEVAS"),(1,"ASURAS")):
+            x=360+side*232+phase*16
+            actor_icon(d,"human",x,405,57,TEAL if side==-1 else GOLD,t)
+            label(d,name,360+side*222,510,TEAL if side==-1 else GOLD)
+        if n==4:
+            direction=1 if phase>0 else -1
+            line_arrow(d,(360-direction*125,680),(360+direction*125,680),GOLD,6)
+            center(d,"ALTERNATING PULLS",360,765,20,GOLD)
+        elif n==1:
+            nectar_vessel(d,360,673,.6);label(d,"QUEST FOR AMRITA",360,753,GOLD)
+    if n==2:label(d,"MOUNT MANDARA",360,312,GOLD)
+    if n==3:label(d,"VISHNU AS KURMA SUPPORTS IT",360,279,TEAL)
+
 def actor_icon(d,kind,x,y,r,c,t):
     """Symbolic, animated visual vocabulary; never pretend to be measured footage."""
     if kind=="eye":eye(d,x,y,r,t*.3);return
@@ -299,6 +375,7 @@ def frame(item,n,t,duration,photos):
     if mode=="onion":onion_scene(d,n,t,duration)
     elif mode=="light":ocean_scene(d,n,t,duration)
     elif mode=="moon":moon_scene(d,n,t,duration)
+    elif mode=="samudra":samudra_scene(d,n,t,duration)
     elif item.get("motion"):scripted_scene(d,item["motion"][n],t,duration)
     else:generic_scene(im,d,item,n,t,duration,photos)
     chrome(im,item,n,t,duration)

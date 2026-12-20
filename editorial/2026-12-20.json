@@ -3,8 +3,8 @@
     "topic": "MYSTERIES & HISTORY",
     "category": "HISTORY",
     "title": "How one broken stone unlocked ancient Egypt",
-    "source": "British Museum",
-    "link": "https://www.britishmuseum.org/sites/default/files/2022-10/Hieroglyphs_unlocking_ancient_Egypt_large_print_guide_The_British_Museum.pdf",
+    "source": "Wikipedia",
+    "link": "https://en.wikipedia.org/wiki/Rosetta_Stone",
     "what": "In 1799, workers uncovered a fragment of a stone monument near Rashid, Egypt. The inscription was a decree issued in 196 BCE, repeated in three different writing systems.",
     "how": "Hieroglyphic, demotic and Greek scripts carried versions of the same decree. Because scholars could read ancient Greek, the repeated text supplied clues to the Egyptian scripts.",
     "why": "Comparing names and signs helped researchers decipher hieroglyphs, opening a window into ancient Egyptian writing and records that had long puzzled scholars.",
@@ -52,8 +52,8 @@
     "topic": "BUSINESS QUOTES",
     "category": "ORIGINAL QUOTE",
     "title": "Revenue makes noise. Profit keeps the lights on.",
-    "source": "U.S. Small Business Administration",
-    "link": "https://www.sba.gov/counseling/plan-your-business/break-even-point-calculator/",
+    "source": "Wikipedia",
+    "link": "https://en.wikipedia.org/wiki/Break-even_(economics)",
     "what": "Astra Universe original business reminder: a busy shop can still lose money. Sales revenue is only the starting point; expenses determine what remains.",
     "how": "Subtract variable cost per unit from its selling price. The result contributes toward fixed costs such as rent. Dividing fixed costs by that contribution estimates the break-even quantity.",
     "why": "Knowing your break-even point helps you compare pricing and realistic sales goals before spending more money on growth.",
@@ -78,71 +78,172 @@
   },
   "9": {
     "topic": "INTERESTING FACTS",
-    "category": "FACT",
-    "title": "Why does a tiny onion make your eyes cry?",
-    "source": "Library of Congress",
-    "link": "https://www.loc.gov/everyday-mysteries/categories/food-and-nutrition/item/why-does-chopping-an-onion-make-you-cry/",
-    "what": "Cutting an onion damages its cells, setting off chemical reactions. An unstable irritant is released into the air and can reach the surface of your eyes.",
-    "how": "The enzyme lachrymatory-factor synthase is involved in producing syn-propanethial-S-oxide, the volatile compound associated with onion tears. The irritant stimulates tear production.",
-    "why": "Tears are part of the body's response to irritation. They help wash away substances that reach the eye, even when a person is not experiencing sadness.",
-    "example": "When you slice through an onion, the exposed layers release more of the reactive compounds. Your eyes can begin tearing even before anything touches them.",
-    "fact": "The tearing compound is a product of chemical reactions triggered by cutting onion tissue, rather than the onion's ordinary smell alone.",
+    "category": "MYTHOLOGY",
+    "title": "Samudra Manthan: why was the cosmic ocean churned?",
+    "source": "Wikipedia",
+    "link": "https://en.wikipedia.org/wiki/Samudra_Manthana",
+    "what": "In Hindu sacred narratives, the devas and asuras agreed to churn a cosmic ocean to obtain amrita, the nectar believed to bestow immortality.",
+    "how": "They placed Mount Mandara in the Ocean of Milk and wound the serpent Vasuki around it. Pulling the serpent back and forth turned the mountain. Vishnu as Kurma supported it.",
+    "why": "The two groups sought immortality. The tradition also tells how Shiva protected the worlds by swallowing the poison that appeared during the churning.",
+    "example": "Imagine turning a giant churning rod with a rope, anchored on a stable base. This is a symbolic way to understand the action described in the tale.",
+    "fact": "Dhanvantari emerges with the vessel of amrita. The lists of other treasures differ between traditional accounts; this is a mythological narrative.",
     "beats": [
-      "Why can a small onion make you cry?",
-      "Slicing an onion breaks open its cells.",
-      "That starts a chemical reaction.",
-      "A volatile irritant travels through the air.",
-      "Your eyes respond by producing tears.",
-      "Those tears are a protective response, not an emotion."
+      "Why did devas and asuras churn a cosmic ocean?",
+      "Both groups wanted amrita, the nectar of immortality.",
+      "Mount Mandara served as the rod; Vasuki as the rope.",
+      "Vishnu in the form of Kurma supported the mountain.",
+      "Shiva took the poison; Dhanvantari brought amrita.",
+      "The traditional tale describes both dangers and treasures."
     ],
     "visuals": [
       {
-        "file": "Onion slice1.jpg",
-        "credit": "ゴスロリ",
-        "license": "CC0",
-        "description": "Onion cross section"
+        "file": "Samudramanthan.jpg",
+        "credit": "Unknown artist / British Museum",
+        "license": "PD",
+        "description": "Circa 1800 Samudra Manthan painting"
       },
       {
-        "file": "Red onion closeup 1.jpeg",
-        "credit": "Roland Geider",
-        "license": "PD",
-        "description": "Red onion slices"
+        "file": "The churning of the ocean of milk Wellcome V0050541.jpg",
+        "credit": "Wellcome Library, London",
+        "license": "CC BY 4.0",
+        "description": "1672 engraving of Samudra Manthan"
       }
     ],
     "story": {
-      "hook": "Why does a simple onion make you cry before it even touches your eyes?",
-      "what": "The tears are caused by an invisible chemical irritant, not sadness.",
-      "where": "It forms inside cut onion tissue, then travels through the air to your eyes.",
-      "when": "When you slice an onion, damaged cells release substances that react with each other.",
-      "how": "An enzyme helps produce syn-propanethial-S-oxide, a volatile irritant that reaches the eye.",
-      "why": "Your tear glands respond to irritation by producing tears that help wash it away.",
-      "takeaway": "Next time your eyes water while chopping onions, remember: it is a chemical reaction."
+      "hook": "Why did gods and asuras churn an ocean in Hindu tradition?",
+      "what": "Samudra Manthan tells how the devas and asuras joined forces to seek amrita, the nectar of immortality.",
+      "where": "The story is set in the cosmic Ocean of Milk, with Mount Mandara as the churning rod.",
+      "when": "When the mountain began sinking, Vishnu took the form of Kurma, a turtle, to hold it up.",
+      "how": "They coiled Vasuki around the mountain and pulled alternately, turning it like an enormous churn.",
+      "why": "Shiva took the poison to protect the worlds. Later, Dhanvantari emerged holding the nectar.",
+      "takeaway": "The competing groups sought immortality, but this sacred story remembers both nectar and poison."
     },
     "flow": [
-      "Onion cells break",
-      "Irritant forms",
-      "Tear glands react"
+      "Mandara and Vasuki",
+      "Kurma supports",
+      "Ocean yields amrita"
     ],
-    "diagram": "onion"
+    "diagram": "samudra",
+    "motion": [
+      {
+        "kind": "reveal",
+        "actors": [
+          {
+            "label": "Cosmic ocean",
+            "icon": "water"
+          },
+          {
+            "label": "Mount Mandara",
+            "icon": "mountain"
+          }
+        ]
+      },
+      {
+        "kind": "sequence",
+        "actors": [
+          {
+            "label": "Devas and asuras",
+            "icon": "human"
+          },
+          {
+            "label": "Quest for amrita",
+            "icon": "object"
+          }
+        ]
+      },
+      {
+        "kind": "compare",
+        "actors": [
+          {
+            "label": "Ocean of Milk",
+            "icon": "water"
+          },
+          {
+            "label": "Mount Mandara",
+            "icon": "mountain"
+          }
+        ]
+      },
+      {
+        "kind": "sequence",
+        "actors": [
+          {
+            "label": "Sinking mountain",
+            "icon": "mountain"
+          },
+          {
+            "label": "Kurma supports",
+            "icon": "animal"
+          }
+        ]
+      },
+      {
+        "kind": "transfer",
+        "actors": [
+          {
+            "label": "Vasuki",
+            "icon": "animal"
+          },
+          {
+            "label": "Alternating pulls",
+            "icon": "gear"
+          },
+          {
+            "label": "Ocean churns",
+            "icon": "wave"
+          }
+        ]
+      },
+      {
+        "kind": "sequence",
+        "actors": [
+          {
+            "label": "Halahala poison",
+            "icon": "object"
+          },
+          {
+            "label": "Shiva protects",
+            "icon": "human"
+          },
+          {
+            "label": "Amrita appears",
+            "icon": "object"
+          }
+        ]
+      },
+      {
+        "kind": "compare",
+        "actors": [
+          {
+            "label": "Poison",
+            "icon": "object"
+          },
+          {
+            "label": "Amrita",
+            "icon": "object"
+          }
+        ]
+      }
+    ]
   },
   "10": {
     "topic": "EARTH & NATURE",
     "category": "NATURE",
     "title": "The ocean creatures that create their own light",
-    "source": "NOAA Ocean Exploration",
-    "link": "https://oceanexplorer.noaa.gov/ocean-fact/bioluminescence/",
+    "source": "Wikipedia",
+    "link": "https://en.wikipedia.org/wiki/Bioluminescence",
     "what": "Bioluminescence is light produced by living organisms through a chemical reaction. It is widespread among marine animals, especially in the dark layers of the ocean.",
     "how": "An enzyme and a light-producing substance participate in the reaction. Blue light is common because it travels relatively well through seawater, although other colors occur.",
     "why": "In the deep ocean, producing light may help an organism find prey, signal to another animal or evade predators. Not every use is understood by scientists.",
     "example": "Some luminous organisms give off flashes that can distract an attacker, while others use light to attract potential prey or communicate.",
-    "fact": "NOAA estimates that around 80 percent of animals living in the 200 to 1,000 meter open-ocean zone can produce light.",
+    "fact": "Some deep-sea squid produce light to match the brightness of the water above them, helping conceal their silhouette from predators below.",
     "beats": [
       "In the dark ocean, some animals carry their own light.",
       "This is bioluminescence: light made by living organisms.",
       "A chemical reaction releases energy as light.",
       "Blue light travels especially well through ocean water.",
       "Glowing may help animals find prey or escape danger.",
-      "Much about the evolution of living light remains unknown."
+      "Some squid use their own light to camouflage their silhouette."
     ],
     "visuals": [
       {
@@ -161,11 +262,11 @@
     "story": {
       "hook": "Deep beneath the waves, some living creatures make their own light.",
       "what": "Bioluminescence is light created by a chemical reaction inside a living organism.",
-      "where": "It is common in the open ocean, especially between 200 and 1,000 metres deep.",
+      "where": "Bioluminescence is widespread in the sea, including in creatures that live where sunlight barely penetrates.",
       "when": "Depending on the species, light can flash during defence, hunting or signalling.",
       "how": "Light-producing chemicals react, often with the help of an enzyme. Energy is released as light.",
       "why": "A glow can attract prey, distract predators or communicate. Not every use is understood.",
-      "takeaway": "NOAA estimates around 80% of animals in that open-ocean depth range can produce light."
+      "takeaway": "Light can even provide camouflage: some squid match the glow of the water above them."
     },
     "flow": [
       "Chemical reaction",
@@ -184,13 +285,13 @@
     "topic": "WHAT IF SCENARIOS",
     "category": "HYPOTHETICAL",
     "title": "What if Earth had never had a Moon?",
-    "source": "NASA Science",
-    "link": "https://science.nasa.gov/moon/top-moon-questions/",
+    "source": "Wikipedia",
+    "link": "https://en.wikipedia.org/wiki/Earth",
     "what": "Imagine an Earth that evolved without its Moon. This is a hypothetical comparison, not a prediction that our Moon will disappear.",
     "how": "The Moon's gravitational influence is important to ocean tides and helps stabilize Earth's axial tilt. Without that influence, the planet's long-term behavior could be different.",
     "why": "Axial tilt affects seasonal sunlight and climate patterns. A different tide regime would also change conditions in many coastal environments, with uncertain consequences over geological time.",
     "example": "The Sun also exerts a tidal influence, so a Moon-less Earth would not necessarily have completely still oceans or no tides at all.",
-    "fact": "NASA identifies the Moon as an important stabilizing influence on Earth's axis and a major contributor to ocean tides.",
+    "fact": "Studies and computer models suggest lunar tides help stabilize Earth's axial tilt; the extent of instability without the Moon is debated.",
     "beats": [
       "Imagine Earth without its Moon.",
       "The Moon's gravity contributes to ocean tides.",
@@ -220,7 +321,7 @@
       "when": "Changes in tides would occur continually; differences in axial tilt could unfold over geological time.",
       "how": "The Moon's gravity drives much of the tide and helps stabilise Earth's tilted rotation axis.",
       "why": "Tides shape coastal habitats, while axial tilt influences the seasons and sunlight.",
-      "takeaway": "The Sun would still cause tides. A Moon-less Earth would be different, not necessarily tide-free."
+      "takeaway": "The Sun would still create tides. The extent of Earth's long-term tilt changes is uncertain."
     },
     "flow": [
       "Lunar gravity",
@@ -239,8 +340,8 @@
     "topic": "PHILOSOPHY & MOTIVATION",
     "category": "PHILOSOPHY",
     "title": "Spend your energy on what you can control.",
-    "source": "Epictetus, Enchiridion (MIT Classics)",
-    "link": "https://classics.mit.edu/Epictetus/epicench.html",
+    "source": "Wikipedia",
+    "link": "https://en.wikipedia.org/wiki/Enchiridion_of_Epictetus",
     "what": "A practical Stoic idea from the opening of Epictetus' Enchiridion is to distinguish what depends on our own choices from outcomes beyond our control.",
     "how": "Instead of demanding that another person react a certain way, pay attention to your own judgments, decisions and actions. This is a philosophical practice, not a guarantee of happiness.",
     "why": "The distinction can help direct effort toward useful actions while recognizing that outcomes may involve luck, other people and circumstances.",

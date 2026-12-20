@@ -209,6 +209,7 @@ def caption(item):
           "BUSINESS QUOTES":"#BusinessMindset #Entrepreneurship #BusinessLessons"}
     parts=[item["title"]]
     if item["category"]=="HYPOTHETICAL": parts.append("Hypothetical scenario, not a forecast.")
+    if item["category"]=="MYTHOLOGY": parts.append("A traditional sacred narrative, not a verified historical event.")
     if item["category"]=="ORIGINAL QUOTE": parts.append("Original Astra Universe quote; not attributed to a public figure.")
     is_reel = item.get("media_type")=="REELS" or "story" in item
     if is_reel:
@@ -220,10 +221,10 @@ def caption(item):
     if is_reel:
         parts += [music_credit(item)]
         parts += ["Narration: AI-generated English voice (Kokoro Heart). Illustrations are conceptual, not to scale."]
-    references_only=is_reel and (item.get("diagram","flow") in {"onion","light","moon"} or item.get("motion"))
+    references_only=is_reel and (item.get("diagram","flow") in {"onion","light","moon","samudra"} or item.get("motion"))
     credits=("Visual references (used for research; original animation):\n"+"\n".join(v["credit"]+" — "+v["description"] for v in item["visuals"])) if references_only else ("Visual credits (adapted crops):\n"+"\n".join(visual_credit(v) for v in item["visuals"]))
     parts += ["Source: "+item["source"]+"\n"+item["link"],credits,
-              "Discover more with @astraa.universe.\n#AstraUniverse "+tags[item["topic"]]]
+              "Discover more with @astraa.universe.\n#AstraUniverse "+( "#HinduMythology #IndianMythology #SamudraManthan" if item["category"]=="MYTHOLOGY" and item.get("diagram")=="samudra" else "#Mythology #SacredStories #Culture" if item["category"]=="MYTHOLOGY" else tags[item["topic"]])]
     result="\n\n".join(parts)
     if len(result)>2100: raise ValueError("Caption exceeds limit")
     return result

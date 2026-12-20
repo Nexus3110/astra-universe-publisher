@@ -143,7 +143,7 @@ def video_asset(v,td):
     dest.write_bytes(data)
     return dest
 def animation_photos(item):
-    if item.get("diagram","flow") in {"onion","light","moon"} or item.get("motion"): return []
+    if item.get("diagram","flow") in {"onion","light","moon","samudra"} or item.get("motion"): return []
     photos=[]
     for v in item["visuals"]:
         im=visual(v); im.thumbnail((1200,1200)); photos.append(im)

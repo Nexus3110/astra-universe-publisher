@@ -6,7 +6,7 @@ from datetime import date
 ROOT=Path(__file__).resolve().parent
 FIELDS=("what","how","why","example","fact")
 TOPICS={"MYSTERIES & HISTORY","BUSINESS QUOTES","INTERESTING FACTS","EARTH & NATURE","WHAT IF SCENARIOS","PHILOSOPHY & MOTIVATION"}
-CATEGORIES={"HISTORY","MYSTERY","FACT","NATURE","HYPOTHETICAL","PHILOSOPHY","ORIGINAL QUOTE"}
+CATEGORIES={"HISTORY","MYSTERY","FACT","NATURE","HYPOTHETICAL","PHILOSOPHY","ORIGINAL QUOTE","MYTHOLOGY"}
 STORY_KEYS=("hook","what","where","when","how","why","takeaway")
 REEL_TOPICS={"MYSTERIES & HISTORY","INTERESTING FACTS","EARTH & NATURE","WHAT IF SCENARIOS"}
 MOTION_KINDS={"transfer","reaction","timeline","orbit","compare","reveal","sequence"}
@@ -25,7 +25,8 @@ def valid_brief(item,topic,day=None):
     if not isinstance(item.get("source"),str) or not 2<=len(item["source"])<=60: return False
     try:
         u=urlsplit(item.get("link",""))
-        if u.scheme!="https" or not u.hostname or u.username or u.password or len(item["link"])>250: return False
+        if u.scheme!="https" or u.netloc!="en.wikipedia.org" or u.username or u.password or len(item["link"])>250: return False
+        if item["source"]!="Wikipedia" or not u.path.startswith("/wiki/") or len(u.path)<=6 or ":" in u.path or u.query: return False
     except (ValueError,TypeError,AttributeError): return False
     if not all(isinstance(item.get(f),str) and 38<=len(item[f])<=340 for f in FIELDS): return False
     body=" ".join(item[f] for f in FIELDS)
@@ -41,7 +42,7 @@ def valid_brief(item,topic,day=None):
         flow=item.get("flow")
         if not isinstance(flow,list) or len(flow)!=3 or not all(isinstance(t,str) and 3<=len(t)<=28 for t in flow): return False
         if "clip" in item and not valid_visual(item["clip"],video=True): return False
-        if item.get("diagram","flow") not in {"flow","onion","light","moon"}: return False
+        if item.get("diagram","flow") not in {"flow","onion","light","moon","samudra"}: return False
         if "motion" in item:
             motion=item["motion"]
             if not isinstance(motion,list) or len(motion)!=7:return False
@@ -50,6 +51,8 @@ def valid_brief(item,topic,day=None):
                 actors=scene["actors"]
                 if not isinstance(actors,list) or not 2<=len(actors)<=3:return False
                 if any(not isinstance(a,dict) or set(a)!={"label","icon"} or not isinstance(a["label"],str) or not 3<=len(a["label"])<=30 or not isinstance(a["icon"],str) or a["icon"] not in MOTION_ICONS for a in actors):return False
+    if item["category"]=="MYTHOLOGY" and topic not in {"MYSTERIES & HISTORY","INTERESTING FACTS"}: return False
+    if item.get("diagram")=="samudra" and (item["category"]!="MYTHOLOGY" or u.path!="/wiki/Samudra_Manthana"): return False
     if topic=="WHAT IF SCENARIOS" and item["category"]!="HYPOTHETICAL": return False
     if topic=="BUSINESS QUOTES" and item["category"]!="ORIGINAL QUOTE": return False
     if item.get("date"):
