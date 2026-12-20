@@ -167,7 +167,7 @@
     "media_id": "17919623775484899"
   },
   "2026-12-20:4": {
-    "status": "reserved",
+    "status": "published",
     "item": {
       "topic": "AI & ROBOTICS",
       "title": "Computer vision: how machines identify objects",
@@ -190,6 +190,8 @@
       "id": "9bcda5cd0e2696b43c520089"
     },
     "file": "public/2026-12-20-4-9bcda5cd0e2696b43c520089.jpg",
-    "caption": "Computer vision: how machines identify objects\n\nWhat it is — Computer vision extracts information from images or video so that software can recognize objects, locate them or interpret a scene.\n\nHow it works — An object detector processes camera frames and predicts regions likely to contain objects along with category labels. A robot can combine the detections with calibration and depth information to estimate where a target lies.\n\nWhy it matters — Computer vision allows a robot or inspection system to respond to changing surroundings. Its reliability still depends on lighting, camera placement, training coverage and validation.\n\nExample — In a factory, a camera can identify the position of a component moving along a conveyor before a robot attempts to pick it up.\n\nKey fact — Image classification labels an image; object detection adds the locations of the identified objects.\n\nSource: IBM\nhttps://www.ibm.com/think/topics/computer-vision\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #AI #Robotics #MachineLearning"
+    "caption": "Computer vision: how machines identify objects\n\nWhat it is — Computer vision extracts information from images or video so that software can recognize objects, locate them or interpret a scene.\n\nHow it works — An object detector processes camera frames and predicts regions likely to contain objects along with category labels. A robot can combine the detections with calibration and depth information to estimate where a target lies.\n\nWhy it matters — Computer vision allows a robot or inspection system to respond to changing surroundings. Its reliability still depends on lighting, camera placement, training coverage and validation.\n\nExample — In a factory, a camera can identify the position of a component moving along a conveyor before a robot attempts to pick it up.\n\nKey fact — Image classification labels an image; object detection adds the locations of the identified objects.\n\nSource: IBM\nhttps://www.ibm.com/think/topics/computer-vision\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #AI #Robotics #MachineLearning",
+    "container_id": "17922695043559498",
+    "media_id": "18058689965817203"
   }
 }
