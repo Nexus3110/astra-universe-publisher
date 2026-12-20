@@ -142,70 +142,27 @@ def video_asset(v,td):
     if len(data)>20_000_000:raise ValueError("Video too large")
     dest.write_bytes(data)
     return dest
+def animation_photos(item):
+    if item.get("diagram","flow") in {"onion","light","moon"} or item.get("motion"): return []
+    photos=[]
+    for v in item["visuals"]:
+        im=visual(v); im.thumbnail((1200,1200)); photos.append(im)
+    return photos
+
 def chapter(item,n):
-    """Static composition preview; no posting."""
-    with tempfile.TemporaryDirectory() as tmp:
-        td=Path(tmp); bg=Image.new("RGB",(W,H),INK)
-        bg.paste(photo_panel(visual(item["visuals"][n%len(item["visuals"])]),(W,1180)),(0,0))
-        chrome=td/"chrome.png";answer=td/"answer.png"
-        fixed_chrome(item,n,chrome);answer_layer(item,n,answer)
-        for path in [chrome,answer]:
-            with Image.open(path) as layer:bg.paste(layer,(0,0),layer.getchannel("A"))
-        if n==4:
-            from motion_graphics import draw_frame
-            bg.paste(draw_frame(item,4,6),(72,330))
-        return bg
+    """Preview a representative full-frame animated scene; no posting."""
+    from process_animation import frame
+    return frame(item,n,2,6,animation_photos(item)).resize((1080,1920),Image.Resampling.LANCZOS)
+
 def make_reel(item,path):
-    path=Path(path).resolve();path.parent.mkdir(parents=True,exist_ok=True);fps=30
-    images=[visual(v) for v in item["visuals"]]
+    path=Path(path).resolve();path.parent.mkdir(parents=True,exist_ok=True)
+    from process_animation import render_animation
+    from narration import make_voice_track
+    images=animation_photos(item)
     with tempfile.TemporaryDirectory() as tmp:
-        td=Path(tmp);scene_files=[]
-        from narration import make_voice_track
+        td=Path(tmp)
         speech,durations=make_voice_track(item,td,timing(item))
-        # Licensed footage, when available. If it fails, use verified photos
-        # with real motion graphics; never substitute an unrelated video.
-        footage=None
-        if item.get("clip"):
-            try:footage=video_asset(item["clip"],td)
-            except (OSError,ValueError):pass
-        for n,seconds in enumerate(durations):
-            background=td/f"image{n}.jpg";chrome=td/f"chrome{n}.png";answer=td/f"answer{n}.png";scene=td/f"scene{n}.mp4"
-            fixed_chrome(item,n,chrome);answer_layer(item,n,answer)
-            use_footage=footage is not None and n in (0,2,3)
-            if use_footage:
-                args=["-stream_loop","-1","-i",str(footage)]
-                # Don't crop away the object. Footage is a context shot, not proof
-                # of any mechanism. Label the actual subject clearly.
-                base="[0:v]fps=30,scale=1080:1060:force_original_aspect_ratio=decrease,pad=1080:1180:(ow-iw)/2:(oh-ih)/2:color=0x0d1416,pad=1080:1920:0:0:color=0x0d1416[bg]"
-                note=td/f"note{n}.png";ov=Image.new("RGBA",(W,H),(0,0,0,0));d=ImageDraw.Draw(ov,"RGBA")
-                d.rounded_rectangle((72,800,915,870),radius=10,fill=(13,20,22,218))
-                paste_text(d,item["clip"]["description"],90,817,810,50,25,20,fill=PAPER)
-                ov.save(note)
-            else:
-                photo_panel(images[n%len(images)],(W,1180)).save(background,quality=95)
-                args=["-i",str(background)]
-                # Alternate zoom and directional travel; each shot is actually animated.
-                z="min(1.12,1+on*0.0006)" if n%2==0 else "max(1,1.12-on*0.0006)"
-                x="(iw-iw/zoom)*0.24" if n%2==0 else "(iw-iw/zoom)*0.76"
-                base=f"[0:v]scale=2160:2360,zoompan=z='{z}':x='{x}':y='ih/2-ih/zoom/2':d={fps*seconds}:s=1080x1180:fps={fps},pad=1080:1920:0:0:color=0x0d1416[bg]"
-            args+=["-i",str(chrome),"-i",str(answer)]
-            # Slide answers upwards as each question appears. Each scene has new motion,
-            # fast fades, and sequence-specific motion diagrams in the mechanism scene.
-            filters=[base,"[bg][1:v]overlay=0:0:format=auto[c]","[c][2:v]overlay=x=0:y='if(lt(t,0.42),32*(1-t/0.42),0)':format=auto[a]"]
-            last="a";idx=3
-            if use_footage:
-                args+=["-i",str(note)]
-                filters.append(f"[{last}][{idx}:v]overlay=0:0:format=auto[note]");last="note";idx+=1
-            if n==4:
-                from motion_graphics import render
-                diagram=td/"diagram.mp4"
-                render(item,diagram,seconds)
-                args+=["-i",str(diagram)]
-                filters.append(f"[{last}][{idx}:v]overlay=72:330:format=auto[diagram]");last="diagram";idx+=1
-            filters.append(f"[{last}]fade=t=in:st=0:d=0.14,fade=t=out:st={seconds-0.14}:d=0.14,format=yuv420p[v]")
-            subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y",*args,"-filter_complex_threads","1","-filter_complex",";".join(filters),"-map","[v]","-t",str(seconds),"-r",str(fps),"-c:v","libx264","-preset","veryfast","-crf","22","-threads","2","-an",str(scene)],check=True)
-            scene_files.append(scene)
-        listing=td/"concat.txt";listing.write_text("".join(f"file '{p}'\n" for p in scene_files))
+        animation=render_animation(item,td/"silent.mp4",durations,images)
         song=ROOT/"assets"/"music"/(music_selection(item)+".m4a")
         if not song.exists():raise ValueError("Licensed music asset missing")
         total=sum(durations)
@@ -215,4 +172,4 @@ def make_reel(item,path):
             "[2:a]loudnorm=I=-15:TP=-2:LRA=7,aresample=48000,aformat=channel_layouts=stereo[voice];"
             "[voice][music]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.85:level=0,"
             "loudnorm=I=-14:TP=-1.5:LRA=8,aresample=48000[audio]")
-        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(listing),"-i",str(song),"-i",str(speech),"-filter_complex",af,"-map","0:v:0","-map","[audio]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-t",str(total),"-movflags","+faststart",str(path)],check=True)
+        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(animation),"-i",str(song),"-i",str(speech),"-filter_complex",af,"-map","0:v:0","-map","[audio]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000","-t",str(total),"-movflags","+faststart",str(path)],check=True)

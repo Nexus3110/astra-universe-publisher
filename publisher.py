@@ -219,10 +219,10 @@ def caption(item):
         parts += [item[f] for f in ("what","how","why","example","fact")]
     if is_reel:
         parts += [music_credit(item)]
-        parts += ["Narration: AI-generated English voice (Piper John, LibriVox-derived)."]
-        if item.get("clip"): parts += ["Footage: "+visual_credit(item["clip"])]
-    parts += ["Source: "+item["source"]+"\n"+item["link"],
-              "Visual credits (adapted crops):\n"+"\n".join(visual_credit(v) for v in item["visuals"]),
+        parts += ["Narration: AI-generated English voice (Kokoro Heart). Illustrations are conceptual, not to scale."]
+    references_only=is_reel and (item.get("diagram","flow") in {"onion","light","moon"} or item.get("motion"))
+    credits=("Visual references (used for research; original animation):\n"+"\n".join(v["credit"]+" — "+v["description"] for v in item["visuals"])) if references_only else ("Visual credits (adapted crops):\n"+"\n".join(visual_credit(v) for v in item["visuals"]))
+    parts += ["Source: "+item["source"]+"\n"+item["link"],credits,
               "Discover more with @astraa.universe.\n#AstraUniverse "+tags[item["topic"]]]
     result="\n\n".join(parts)
     if len(result)>2100: raise ValueError("Caption exceeds limit")

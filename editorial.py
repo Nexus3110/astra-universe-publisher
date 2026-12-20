@@ -9,6 +9,8 @@ TOPICS={"MYSTERIES & HISTORY","BUSINESS QUOTES","INTERESTING FACTS","EARTH & NAT
 CATEGORIES={"HISTORY","MYSTERY","FACT","NATURE","HYPOTHETICAL","PHILOSOPHY","ORIGINAL QUOTE"}
 STORY_KEYS=("hook","what","where","when","how","why","takeaway")
 REEL_TOPICS={"MYSTERIES & HISTORY","INTERESTING FACTS","EARTH & NATURE","WHAT IF SCENARIOS"}
+MOTION_KINDS={"transfer","reaction","timeline","orbit","compare","reveal","sequence"}
+MOTION_ICONS={"object","atom","eye","wave","star","clock","map","book","plant","animal","human","planet","mountain","light","lock","gear","stone","water","sun","spark","cell","document","magnifier"}
 LICENSES={"PD","CC0","CC BY 2.0","CC BY 3.0","CC BY 4.0"}
 def valid_visual(v,video=False):
     return (isinstance(v,dict) and isinstance(v.get("file"),str) and 1<=len(v["file"])<=180
@@ -40,6 +42,14 @@ def valid_brief(item,topic,day=None):
         if not isinstance(flow,list) or len(flow)!=3 or not all(isinstance(t,str) and 3<=len(t)<=28 for t in flow): return False
         if "clip" in item and not valid_visual(item["clip"],video=True): return False
         if item.get("diagram","flow") not in {"flow","onion","light","moon"}: return False
+        if "motion" in item:
+            motion=item["motion"]
+            if not isinstance(motion,list) or len(motion)!=7:return False
+            for scene in motion:
+                if not isinstance(scene,dict) or set(scene)!={"kind","actors"} or not isinstance(scene["kind"],str) or scene["kind"] not in MOTION_KINDS:return False
+                actors=scene["actors"]
+                if not isinstance(actors,list) or not 2<=len(actors)<=3:return False
+                if any(not isinstance(a,dict) or set(a)!={"label","icon"} or not isinstance(a["label"],str) or not 3<=len(a["label"])<=30 or not isinstance(a["icon"],str) or a["icon"] not in MOTION_ICONS for a in actors):return False
     if topic=="WHAT IF SCENARIOS" and item["category"]!="HYPOTHETICAL": return False
     if topic=="BUSINESS QUOTES" and item["category"]!="ORIGINAL QUOTE": return False
     if item.get("date"):

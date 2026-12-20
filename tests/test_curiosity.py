@@ -69,6 +69,16 @@ class Curiosity(unittest.TestCase):
         item=load_plan("2026-12-20")["9"]
         self.assertIn("volatile irritant",speech_text(item,"how"))
         self.assertNotIn("syn-propanethial",speech_text(item,"how"))
+    def test_full_animation_and_script_schema(self):
+        from process_animation import frame
+        from PIL import ImageChops
+        item=load_plan("2026-12-20")["9"]
+        self.assertIsNotNone(ImageChops.difference(frame(item,3,0,6,[]),frame(item,3,3,6,[])).getbbox())
+        history=load_plan("2026-12-20")["7"]
+        motion=[{"kind":"reveal","actors":[{"label":"Stone inscription","icon":"stone"},{"label":"Compare scripts","icon":"book"}]} for _ in range(7)]
+        self.assertTrue(valid_brief(dict(history,motion=motion),history["topic"]))
+        self.assertEqual(frame(dict(history,motion=motion),3,1,6,[]).size,(720,1280))
+        self.assertFalse(valid_brief(dict(history,motion=[{"kind":"unknown","actors":[]}]*7),history["topic"]))
     def test_old_or_future_slot_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             hist=Path(td)/"history.json";p.write_json(hist,{})

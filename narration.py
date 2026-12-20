@@ -11,18 +11,18 @@ from pathlib import Path
 
 from editorial import STORY_KEYS
 
-VOICE = "en_US-john-medium"
-VOICE_SOURCE = "https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/john/medium"
-BASE_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/c6f97394e50f7b497d4c739188a49a0f1b532767/en/en_US/john/medium/"
-# Verify known model/config bytes before loading. Model card documents a public-domain LibriVox dataset.
+VOICE = "af_heart"
+VOICE_SOURCE = "https://huggingface.co/hexgrad/Kokoro-82M"
+BASE_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+# Verify the exact released quantized model and voice vectors before loading.
 CHECKSUMS = {
-    VOICE + ".onnx": "789c6c875726e627ddee93d51d8727859abe9c091c3d141591f4b83c2072e988",
-    VOICE + ".onnx.json": "af60f177b6b550f3d7a302720c0fb89e7f94a82b5dca464775ef63b1c69ba09a",
+    "kokoro-v1.0.int8.onnx": "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb",
+    "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
 }
 
 
 def voice_model(work: Path) -> Path:
-    directory = Path(os.environ.get("ASTRA_VOICE_DIR", str(work / "voice-model")))
+    directory = Path(os.environ.get("ASTRA_KOKORO_DIR", str(work / "voice-model")))
     directory.mkdir(parents=True, exist_ok=True)
     for filename, digest in CHECKSUMS.items():
         path = directory / filename
@@ -30,7 +30,7 @@ def voice_model(work: Path) -> Path:
             temp = path.with_suffix(path.suffix + ".part")
             req = urllib.request.Request(BASE_URL + filename, headers={"User-Agent": "AstraUniverseEditorial/1.0"})
             with urllib.request.urlopen(req, timeout=60) as response, temp.open("wb") as out:
-                remaining = 80_000_000
+                remaining = 150_000_000
                 while chunk := response.read(1024 * 1024):
                     remaining -= len(chunk)
                     if remaining < 0:
@@ -41,7 +41,7 @@ def voice_model(work: Path) -> Path:
             temp.replace(path)
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError("Voice model checksum mismatch")
-    return directory / (VOICE + ".onnx")
+    return directory
 
 
 def speech_text(item: dict, key: str) -> str:
@@ -74,15 +74,18 @@ def scene_timing(lengths: list[float], preferred: list[int]) -> tuple[list[int],
 
 
 def make_voice_track(item: dict, work: Path, preferred: list[int]) -> tuple[Path, list[int]]:
-    from piper_tts import PiperVoice, SynthesisConfig
+    from kokoro_onnx import Kokoro
+    import numpy as np
 
-    voice = PiperVoice.load(str(voice_model(work)))
-    config = SynthesisConfig(length_scale=.98, sentence_silence=.15)
+    model = voice_model(work)
+    voice = Kokoro(str(model / "kokoro-v1.0.int8.onnx"), str(model / "voices-v1.0.bin"))
     originals, lengths = [], []
     for i, key in enumerate(STORY_KEYS):
         raw = work / f"speech-{i}.wav"
+        audio, rate = voice.create(speech_text(item, key), voice=VOICE, speed=1.02, lang="en-us")
         with wave.open(str(raw), "wb") as wav:
-            voice.synthesize_wav(speech_text(item, key), wav, syn_config=config)
+            wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(rate)
+            wav.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
         with wave.open(str(raw), "rb") as wav:
             lengths.append(wav.getnframes() / wav.getframerate())
         originals.append(raw)
