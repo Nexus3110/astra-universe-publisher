@@ -437,7 +437,7 @@
     "media_id": "17961698178281410"
   },
   "2026-12-20:owner:7": {
-    "status": "reserved",
+    "status": "published",
     "item": {
       "topic": "MYSTERIES & HISTORY",
       "category": "MYSTERY",
@@ -598,6 +598,8 @@
     },
     "file": "public/2026-12-20-owner-7-ffb4145d91ed1007300259eb.mp4",
     "caption": "The Mary Celeste mystery: a ship without its crew\n\nMusic: Horror Suspense — Rafael Krux (CC0, excerpt) https://commons.wikimedia.org/wiki/File:Rafael_Krux_-_Horror_Suspense.ogg\n\nNarration: AI-generated Hindi voice (Kokoro Hindi). Illustrations are conceptual, not to scale.\n\nSource: Wikipedia\nhttps://en.wikipedia.org/wiki/Mary_Celeste\n\nVisual references (used for research; original animation):\nUnknown artist (possibly Honoré Pellegrin) — 1861 painting of the ship under its former name Amazon\nCrawdad Blues / Peabody Essex Museum — Captain Briggs's lap desk on display; some items are reproductions\n\nDiscover more with @astraa.universe.\n#AstraUniverse #History #HistoryFacts #AncientWorld",
-    "owner_exception": "one-time early Reel; explicitly requested by owner"
+    "owner_exception": "one-time early Reel; explicitly requested by owner",
+    "container_id": "17922821169559498",
+    "media_id": "18085684925726901"
   }
 }
