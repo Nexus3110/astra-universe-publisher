@@ -193,5 +193,47 @@
     "caption": "Computer vision: how machines identify objects\n\nWhat it is — Computer vision extracts information from images or video so that software can recognize objects, locate them or interpret a scene.\n\nHow it works — An object detector processes camera frames and predicts regions likely to contain objects along with category labels. A robot can combine the detections with calibration and depth information to estimate where a target lies.\n\nWhy it matters — Computer vision allows a robot or inspection system to respond to changing surroundings. Its reliability still depends on lighting, camera placement, training coverage and validation.\n\nExample — In a factory, a camera can identify the position of a component moving along a conveyor before a robot attempts to pick it up.\n\nKey fact — Image classification labels an image; object detection adds the locations of the identified objects.\n\nSource: IBM\nhttps://www.ibm.com/think/topics/computer-vision\n\nFollow @astraa.universe for science and engineering, explained.\n#AstraUniverse #AI #Robotics #MachineLearning",
     "container_id": "17922695043559498",
     "media_id": "18058689965817203"
+  },
+  "2026-12-20:7": {
+    "status": "reserved",
+    "item": {
+      "topic": "MYSTERIES & HISTORY",
+      "category": "HISTORY",
+      "title": "How one broken stone unlocked ancient Egypt",
+      "source": "British Museum",
+      "link": "https://www.britishmuseum.org/sites/default/files/2022-10/Hieroglyphs_unlocking_ancient_Egypt_large_print_guide_The_British_Museum.pdf",
+      "what": "In 1799, workers uncovered a fragment of a stone monument near Rashid, Egypt. The inscription was a decree issued in 196 BCE, repeated in three different writing systems.",
+      "how": "Hieroglyphic, demotic and Greek scripts carried versions of the same decree. Because scholars could read ancient Greek, the repeated text supplied clues to the Egyptian scripts.",
+      "why": "Comparing names and signs helped researchers decipher hieroglyphs, opening a window into ancient Egyptian writing and records that had long puzzled scholars.",
+      "example": "Think of finding the same message written in a language you know and two you cannot read. The known version gives you a starting point, not an instant translation.",
+      "fact": "The Rosetta Stone was a fragment of a larger monument, not a complete dictionary of hieroglyphs.",
+      "beats": [
+        "One broken stone unlocked an ancient language.",
+        "1799: a fragment was found near Rashid, Egypt.",
+        "The same decree was carved in three scripts.",
+        "Scholars could read the Greek version.",
+        "Comparing names and signs gave clues to Egyptian writing.",
+        "A partial stone helped recover an entire written history."
+      ],
+      "visuals": [
+        {
+          "file": "Rosetta stone.jpg",
+          "credit": "Matija Podhraški",
+          "license": "PD",
+          "description": "Rosetta Stone"
+        },
+        {
+          "file": "Rosetta-stone-display-in-1985.jpg",
+          "credit": "RickDikeman",
+          "license": "CC0",
+          "description": "Museum display, 1985"
+        }
+      ],
+      "media_type": "REELS",
+      "id": "ce2750ee5f7ef8a3b2d7f00d",
+      "explanation": "In 1799, workers uncovered a fragment of a stone monument near Rashid, Egypt. The inscription was a decree issued in 196 BCE, repeated in three different writing systems."
+    },
+    "file": "public/2026-12-20-7-ce2750ee5f7ef8a3b2d7f00d.mp4",
+    "caption": "How one broken stone unlocked ancient Egypt\n\nIn 1799, workers uncovered a fragment of a stone monument near Rashid, Egypt. The inscription was a decree issued in 196 BCE, repeated in three different writing systems.\n\nHieroglyphic, demotic and Greek scripts carried versions of the same decree. Because scholars could read ancient Greek, the repeated text supplied clues to the Egyptian scripts.\n\nComparing names and signs helped researchers decipher hieroglyphs, opening a window into ancient Egyptian writing and records that had long puzzled scholars.\n\nThink of finding the same message written in a language you know and two you cannot read. The known version gives you a starting point, not an instant translation.\n\nThe Rosetta Stone was a fragment of a larger monument, not a complete dictionary of hieroglyphs.\n\nSource: British Museum\nhttps://www.britishmuseum.org/sites/default/files/2022-10/Hieroglyphs_unlocking_ancient_Egypt_large_print_guide_The_British_Museum.pdf\n\nVisual credits (adapted crops):\nMatija Podhraški (PD, cropped): https://commons.wikimedia.org/wiki/File:Rosetta_stone.jpg\nRickDikeman (CC0, cropped): https://commons.wikimedia.org/wiki/File:Rosetta-stone-display-in-1985.jpg https://creativecommons.org/publicdomain/zero/1.0/\n\nDiscover more with @astraa.universe.\n#AstraUniverse #History #HistoryFacts #AncientWorld"
   }
 }
