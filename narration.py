@@ -9,9 +9,10 @@ import urllib.request
 import wave
 from pathlib import Path
 
-from editorial import STORY_KEYS
+from editorial import STORY_KEYS, valid_hi_narration
 
-VOICE = "af_heart"
+VOICE = "hf_alpha"
+LANGUAGE = "hi"
 VOICE_SOURCE = "https://huggingface.co/hexgrad/Kokoro-82M"
 BASE_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 # Verify the exact released quantized model and voice vectors before loading.
@@ -45,12 +46,10 @@ def voice_model(work: Path) -> Path:
 
 
 def speech_text(item: dict, key: str) -> str:
-    text = item["story"][key]
-    # Keep the precise chemical name on screen; say the explanation naturally.
-    if item.get("diagram") == "onion" and key == "how":
-        text = text.replace("syn-propanethial-S-oxide", "a volatile chemical")
-        text = text.replace("a volatile chemical, a volatile irritant", "a volatile irritant")
-    return text
+    script = item.get("narration_hi")
+    if not valid_hi_narration(script):
+        raise ValueError("A complete Devanagari Hindi narration is required; no English fallback")
+    return script[key]
 
 
 def scene_timing(lengths: list[float], preferred: list[int]) -> tuple[list[int], float]:
@@ -77,12 +76,15 @@ def make_voice_track(item: dict, work: Path, preferred: list[int]) -> tuple[Path
     from kokoro_onnx import Kokoro
     import numpy as np
 
+    scripts = [speech_text(item, key) for key in STORY_KEYS]
     model = voice_model(work)
     voice = Kokoro(str(model / "kokoro-v1.0.int8.onnx"), str(model / "voices-v1.0.bin"))
     originals, lengths = [], []
-    for i, key in enumerate(STORY_KEYS):
+    for i, script in enumerate(scripts):
         raw = work / f"speech-{i}.wav"
-        audio, rate = voice.create(speech_text(item, key), voice=VOICE, speed=1.02, lang="en-us")
+        audio, rate = voice.create(script, voice=VOICE, speed=1.02, lang=LANGUAGE)
+        if audio.size == 0 or not np.isfinite(audio).all() or np.max(np.abs(audio)) < .001:
+            raise ValueError("Hindi narration synthesis returned empty or invalid audio")
         with wave.open(str(raw), "wb") as wav:
             wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(rate)
             wav.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())

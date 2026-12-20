@@ -66,9 +66,16 @@ class Curiosity(unittest.TestCase):
         self.assertTrue(all(t>=9/tempo+.75 for t in times))
         self.assertGreater(tempo,1)
         with self.assertRaises(ValueError): scene_timing([60]*7,[9]*7)
-        item={"diagram":"onion","story":{"how":"syn-propanethial-S-oxide, a volatile irritant"}}
-        self.assertIn("volatile irritant",speech_text(item,"how"))
-        self.assertNotIn("syn-propanethial",speech_text(item,"how"))
+        from narration import VOICE, LANGUAGE
+        item=load_plan("2026-12-20")["9"]
+        self.assertEqual((VOICE, LANGUAGE), ("hf_alpha","hi"))
+        self.assertEqual(speech_text(item,"how"),item["narration_hi"]["how"])
+        self.assertIn("वासुकि",speech_text(item,"how"))
+        self.assertIn("AI-generated Hindi voice",p.caption(item))
+        for malformed in ({},item["story"],dict(item["narration_hi"],how="English fallback is not allowed")):
+            self.assertFalse(valid_brief(dict(item,narration_hi=malformed),item["topic"]))
+            with self.assertRaises(ValueError):
+                speech_text(dict(item,narration_hi=malformed),"how")
     def test_full_animation_and_script_schema(self):
         from process_animation import frame
         from PIL import ImageChops

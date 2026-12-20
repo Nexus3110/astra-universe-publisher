@@ -19,6 +19,13 @@ def valid_visual(v,video=False):
             and v.get("license") in LICENSES and isinstance(v.get("credit"),str)
             and 2<=len(v["credit"])<=100 and isinstance(v.get("description"),str)
             and 3<=len(v["description"])<=100)
+def valid_hi_narration(script):
+    return (isinstance(script,dict) and set(script)==set(STORY_KEYS)
+            and all(isinstance(script[k],str) and 12<=len(script[k])<=200
+                    and 4<=len(script[k].split())<=26
+                    and re.search(r"[\u0904-\u0939]",script[k])
+                    and not re.search(r"[A-Za-z0-9]",script[k]) for k in STORY_KEYS)
+            and 45<=sum(len(script[k].split()) for k in STORY_KEYS)<=145)
 def valid_brief(item,topic,day=None):
     if not isinstance(item,dict) or topic not in TOPICS or item.get("topic")!=topic or item.get("category") not in CATEGORIES: return False
     if not isinstance(item.get("title"),str) or not 15<=len(item["title"])<=95: return False
@@ -39,6 +46,7 @@ def valid_brief(item,topic,day=None):
         if len({v["file"] for v in visuals})<2: return False
         story=item.get("story")
         if not isinstance(story,dict) or set(story)!=set(STORY_KEYS) or not all(isinstance(story[k],str) and 12<=len(story[k])<=155 for k in STORY_KEYS): return False
+        if not valid_hi_narration(item.get("narration_hi")): return False
         flow=item.get("flow")
         if not isinstance(flow,list) or len(flow)!=3 or not all(isinstance(t,str) and 3<=len(t)<=28 for t in flow): return False
         if "clip" in item and not valid_visual(item["clip"],video=True): return False
