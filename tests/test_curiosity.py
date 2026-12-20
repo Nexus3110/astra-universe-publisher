@@ -79,6 +79,19 @@ class Curiosity(unittest.TestCase):
         self.assertTrue(valid_brief(dict(history,motion=motion),history["topic"]))
         self.assertEqual(frame(dict(history,motion=motion),3,1,6,[]).size,(720,1280))
         self.assertFalse(valid_brief(dict(history,motion=[{"kind":"unknown","actors":[]}]*7),history["topic"]))
+    def test_light_reel_palette(self):
+        from process_animation import frame, PAPER, TEAL, BG, INK, GOLD, MUTED
+        plan=load_plan("2026-12-20")
+        for slot in ("9","10","11"):
+            for n in range(7):
+                im=frame(plan[slot],n,2,6,[])
+                self.assertTrue(min(im.getpixel((10,200)))>=220)
+        def lum(c):
+            v=[x/255 for x in c]
+            return sum(a*(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4) for a,x in zip((.2126,.7152,.0722),v))
+        for color in (PAPER,TEAL,GOLD,MUTED):
+            for backdrop in (BG,INK,(241,239,233)):
+                self.assertGreater((lum(backdrop)+.05)/(lum(color)+.05),4.5)
     def test_old_or_future_slot_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             hist=Path(td)/"history.json";p.write_json(hist,{})

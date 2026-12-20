@@ -10,8 +10,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 W,H=720,1280
 FPS=20
-BG=(10,21,34); INK=(16,35,49); PAPER=(248,245,235); TEAL=(112,223,204)
-GOLD=(252,192,95); MUTED=(157,181,188); PINK=(227,123,192); PURPLE=(103,49,113)
+# Light editorial palette. Dark neutral ink is reserved for readable typography.
+BG=(250,248,244); INK=(255,253,249); PAPER=(53,51,48); TEAL=(83,105,108)
+GOLD=(124,99,69); MUTED=(101,98,93); PINK=(137,104,109); PURPLE=(131,109,124)
+WHITE=(255,255,255); SAND=(229,219,204); BORDER=(215,210,201)
 KEYS=("hook","what","where","when","how","why","takeaway")
 QUESTIONS=("THE QUESTION","WHAT?","WHERE?","WHEN?","HOW?","WHY?","THE TAKEAWAY")
 
@@ -57,9 +59,7 @@ def background():
     im=Image.new("RGB",(W,H));d=ImageDraw.Draw(im)
     for y in range(H):
         k=y/H
-        d.line((0,y,W,y),fill=(int(10+8*math.sin(k*math.pi)),int(19+15*math.sin(k*math.pi)),int(32+18*math.sin(k*math.pi))))
-    for x in range(24,W,48):
-        for y in range(185,850,48): d.ellipse((x,y,x+2,y+2),fill=(31,53,64))
+        d.line((0,y,W,y),fill=(int(250-9*k),int(249-10*k),int(246-13*k)))
     return im
 
 def chrome(im,item,n,t,duration):
@@ -68,10 +68,10 @@ def chrome(im,item,n,t,duration):
     d.text((40,90),item["topic"],font=font(17,True),fill=TEAL)
     if item["category"]=="HYPOTHETICAL":d.text((40,113),"THOUGHT EXPERIMENT",font=font(15,True),fill=GOLD)
     for i in range(7):
-        x=40+i*91;d.rounded_rectangle((x,147,x+80,152),radius=3,fill=(42,64,76))
+        x=40+i*91;d.rounded_rectangle((x,147,x+80,152),radius=3,fill=BORDER)
         portion=1 if i<n else min(1,t/duration) if i==n else 0
         if portion>0:d.rounded_rectangle((x,147,x+80*portion,152),radius=3,fill=TEAL)
-    d.line((40,854,680,854),fill=(48,70,80),width=2)
+    d.line((40,854,680,854),fill=BORDER,width=2)
     d.text((40,878),QUESTIONS[n],font=font(22,True),fill=TEAL)
     size=40 if n==0 else 35
     textwrap(d,item["story"][KEYS[n]],40,922,625,size,210,bold=True)
@@ -81,44 +81,44 @@ def chrome(im,item,n,t,duration):
 
 def onion(d,x,y,r,cut=0.):
     # Cutaway onion: shaded concentric rings, root fibers and cut surfaces.
-    dot(d,x+7,y+11,r+9,(6,13,22))
-    dot(d,x,y,r+4,(144,75,122));dot(d,x,y,r,(253,214,246))
+    dot(d,x+7,y+11,r+9,(224,217,208))
+    dot(d,x,y,r+4,(177,141,148));dot(d,x,y,r,(242,226,224))
     for i in range(7):
         rr=r*(.91-i*.121)
-        d.ellipse((x-rr,y-rr,x+rr,y+rr),outline=(153+i*9,74+i*13,151+i*10),width=max(3,int(r*.038)))
-    dot(d,x,y,r*.095,(255,242,220))
+        d.ellipse((x-rr,y-rr,x+rr,y+rr),outline=(173+i*5,138+i*6,145+i*5),width=max(3,int(r*.038)))
+    dot(d,x,y,r*.095,(250,241,223))
     for i in range(5):
-        a=(i-2)*.27;d.line((x+math.sin(a)*r*.4,y+r-5,x+math.sin(a)*r*.85,y+r+16),fill=(182,123,111),width=3)
-    if cut:d.line((x-r*.90,y-r*.42,x+r*.86,y+r*.49),fill=(255,253,234),width=max(5,int(9*cut)))
+        a=(i-2)*.27;d.line((x+math.sin(a)*r*.4,y+r-5,x+math.sin(a)*r*.85,y+r+16),fill=(151,119,100),width=3)
+    if cut:d.line((x-r*.90,y-r*.42,x+r*.86,y+r*.49),fill=WHITE,width=max(5,int(9*cut)))
 
 def blade(d,x,y,s=1):
-    d.polygon([(x-106*s,y-12*s),(x+54*s,y-12*s),(x+101*s,y+10*s),(x+37*s,y+40*s),(x-106*s,y+32*s)],fill=(195,220,224),outline=PAPER,width=2)
-    d.rounded_rectangle((x-172*s,y-19*s,x-92*s,y+35*s),radius=int(11*s),fill=(66,78,86),outline=MUTED,width=2)
-    d.line((x-90*s,y+28*s,x+35*s,y+36*s),fill=(252,252,242),width=3)
+    d.polygon([(x-106*s,y-12*s),(x+54*s,y-12*s),(x+101*s,y+10*s),(x+37*s,y+40*s),(x-106*s,y+32*s)],fill=(221,225,224),outline=PAPER,width=2)
+    d.rounded_rectangle((x-172*s,y-19*s,x-92*s,y+35*s),radius=int(11*s),fill=(112,109,104),outline=MUTED,width=2)
+    d.line((x-90*s,y+28*s,x+35*s,y+36*s),fill=WHITE,width=3)
 
 def eye(d,x,y,r,tears=0.,pulse=0.):
     # Animated eyelids, iris and tear film.
     h=r*.53*(1-.56*pulse)
-    d.ellipse((x-r,y-h,x+r,y+h),fill=(236,242,235),outline=(120,207,213),width=4)
-    dot(d,x,y,min(h*.92,r*.38),(69,167,188));dot(d,x,y,min(h*.51,r*.21),(13,33,48));dot(d,x-r*.105,y-h*.28,5,PAPER)
-    d.arc((x-r*.95,y-h*1.15,x+r*.95,y+h*1.15),185,355,fill=(237,155,169) if tears else MUTED,width=4)
+    d.ellipse((x-r,y-h,x+r,y+h),fill=WHITE,outline=(124,137,139),width=4)
+    dot(d,x,y,min(h*.92,r*.38),(135,158,161));dot(d,x,y,min(h*.51,r*.21),(61,68,69));dot(d,x-r*.105,y-h*.28,5,WHITE)
+    d.arc((x-r*.95,y-h*1.15,x+r*.95,y+h*1.15),185,355,fill=(165,125,127) if tears else MUTED,width=4)
     if tears:
         for i in range(3):
             z=(tears*.55+i*.30)%1;xx=x+r*.6+i*10;yy=y+h+12+z*r*.98
-            d.polygon([(xx,yy-13),(xx-9,yy+3),(xx+9,yy+3)],fill=TEAL);dot(d,xx,yy+4,9,TEAL);dot(d,xx-2,yy+1,2,PAPER)
+            d.polygon([(xx,yy-13),(xx-9,yy+3),(xx+9,yy+3)],fill=TEAL);dot(d,xx,yy+4,9,TEAL);dot(d,xx-2,yy+1,2,WHITE)
 
 def drift(d,a,b,t,count=16,color=GOLD):
     for i in range(count):
         p=(t*.43+i/count)%1
         x=a[0]+(b[0]-a[0])*p;y=a[1]+(b[1]-a[1])*p+math.sin(i*1.7+p*math.tau)*27
-        r=3+(i%3)*2;dot(d,x,y,r+3,(55,55,49));dot(d,x,y,r,color)
+        r=3+(i%3)*2;dot(d,x,y,r+3,(226,217,204));dot(d,x,y,r,color)
 
 def molecule(d,x,y,r,t,c=GOLD):
     # Symbolic reactants rather than a claimed molecular structure.
     for i in range(3):
         a=t*.6+i*math.tau/3;xx=x+r*math.cos(a);yy=y+r*math.sin(a)
         d.line((x,y,xx,yy),fill=c,width=6);dot(d,xx,yy,14,c)
-    dot(d,x,y,19,PAPER)
+    dot(d,x,y,19,(186,175,157))
 
 def cells(d,t,n):
     # Zoom into a stylized grid of onion cells. The slit progressively opens.
@@ -127,8 +127,8 @@ def cells(d,t,n):
         for col in range(5):
             x=53+col*126+(row%2)*13;y=277+row*101
             split=(col==2 and n in (3,4));shift=(q*13 if split else 0)
-            d.rounded_rectangle((x-shift,y,x+109+shift,y+82),radius=19,fill=(66,34,78),outline=PINK,width=3)
-            if split:d.line((x+52,y+2,x+45-q*11,y+42,x+55,y+82),fill=PAPER,width=6)
+            d.rounded_rectangle((x-shift,y,x+109+shift,y+82),radius=19,fill=(238,224,224),outline=PINK,width=3)
+            if split:d.line((x+52,y+2,x+45-q*11,y+42,x+55,y+82),fill=WHITE,width=6)
             for i in range(3):
                 xx=x+20+i*30+math.sin(t+i+col)*5;yy=y+28+math.sin(t*1.7+i+row)*14
                 dot(d,xx,yy,6,TEAL if i!=1 else GOLD)
@@ -149,17 +149,17 @@ def onion_scene(d,n,t,duration):
         label(d,"ONION CELLS",184,600,PINK);label(d,"EYE SURFACE",530,701)
     elif n==3:
         onion(d,212,431,146,smooth(t/2));blade(d,212,242+265*smooth(t/2.3),.85)
-        line_arrow(d,(362,430),(428,430),TEAL);d.ellipse((432,322,645,535),fill=(49,29,61),outline=PINK,width=4)
+        line_arrow(d,(362,430),(428,430),TEAL);d.ellipse((432,322,645,535),fill=(239,226,225),outline=PINK,width=4)
         for i in range(7):
             a=i*math.tau/7;xx=538+61*math.cos(a);yy=427+61*math.sin(a)
-            dot(d,xx,yy,23,(130,76,139));dot(d,xx+3,yy-3,7,TEAL)
-        d.line((508,334,544,434,512,523),fill=PAPER,width=8);drift(d,(545,430),(659,284),t,10)
+            dot(d,xx,yy,23,(201,175,179));dot(d,xx+3,yy-3,7,TEAL)
+        d.line((508,334,544,434,512,523),fill=WHITE,width=8);drift(d,(545,430),(659,284),t,10)
         label(d,"SLICE",212,645,PINK);label(d,"CELLS BREAK",538,645,GOLD)
     elif n==4:
         # An animated chemical process takes the entire visual area.
         center(d,"INSIDE THE CUT CELLS",360,220,23,TEAL)
         a=smooth(t/2.0);molecule(d,160+110*a,437,43,t,TEAL);molecule(d,558-110*a,437,43,-t,GOLD)
-        dot(d,360,437,58,(33,69,83));d.ellipse((298,375,422,499),outline=TEAL,width=5)
+        dot(d,360,437,58,(221,227,224));d.ellipse((298,375,422,499),outline=TEAL,width=5)
         center(d,"ENZYME",360,424,20,PAPER)
         if t>1.5:
             for i in range(13):
@@ -184,27 +184,27 @@ def ocean_scene(d,n,t,duration):
     y=420+27*math.sin(t*1.7);x=360
     for i in range(8):
         xx=x+(i-3.5)*30;pts=[(xx+20*math.sin(t*2+j*.16+i),y+64+j*7) for j in range(31)]
-        d.line(pts,fill=(78,172,207),width=5)
-    d.pieslice((x-155,y-115,x+155,y+115),180,360,fill=(36,111,139),outline=TEAL,width=5)
-    d.arc((x-155,y-115,x+155,y+115),180,360,fill=PAPER,width=4)
+        d.line(pts,fill=(120,145,150),width=5)
+    d.pieslice((x-155,y-115,x+155,y+115),180,360,fill=(202,219,220),outline=TEAL,width=5)
+    d.arc((x-155,y-115,x+155,y+115),180,360,fill=WHITE,width=4)
     for i in range(18):
         a=i*2.4+t*.28;r=95+54*math.sin(i*2);dot(d,x+r*math.cos(a),y+70+r*.62*math.sin(a),3+int(3*math.sin(t+i)**2),TEAL)
     if n in (1,4,6):
         for i in range(3):
-            r=35+int((t*30+i*50)%125);d.ellipse((x-r,y-r,x+r,y+r),outline=(66,122,131),width=3)
+            r=35+int((t*30+i*50)%125);d.ellipse((x-r,y-r,x+r,y+r),outline=(172,186,187),width=3)
         center(d,"CHEMICAL REACTION → LIGHT",360,735,23,TEAL)
     else:center(d,"BIOLUMINESCENCE",360,735,24,TEAL)
 
 def moon_scene(d,n,t,duration):
     x,y=340,465;a=t*.55;rr=166
-    d.ellipse((x-rr-63,y-rr*.7,x+rr+63,y+rr*.7),outline=(74,105,124),width=3)
-    d.ellipse((x-115,y-87,x+115,y+87),fill=(21,78,106),outline=TEAL,width=4)
-    dot(d,x,y,83,(61,150,178));d.ellipse((x-55,y-55,x+5,y-5),fill=(99,180,116));d.polygon([(x+8,y+12),(x+45,y+5),(x+57,y+40),(x+16,y+58)],fill=(99,180,116))
+    d.ellipse((x-rr-63,y-rr*.7,x+rr+63,y+rr*.7),outline=(174,174,169),width=3)
+    d.ellipse((x-115,y-87,x+115,y+87),fill=(220,226,225),outline=TEAL,width=4)
+    dot(d,x,y,83,(153,177,183));d.ellipse((x-55,y-55,x+5,y-5),fill=(193,199,170));d.polygon([(x+8,y+12),(x+45,y+5),(x+57,y+40),(x+16,y+58)],fill=(193,199,170))
     d.line((x-50,y+119,x+50,y-119),fill=GOLD,width=5)
     mx=x+229*math.cos(a);my=y+116*math.sin(a)
     if n in (0,6):
         d.ellipse((mx-25,my-25,mx+25,my+25),outline=MUTED,width=3)
-    else:dot(d,mx,my,27,(193,202,210));dot(d,mx+7,my-5,7,(139,149,159))
+    else:dot(d,mx,my,27,(214,213,207));dot(d,mx+7,my-5,7,(171,167,159))
     if n==4:line_arrow(d,(mx,my),(x,y),GOLD,3)
     label(d,"EARTH",340,645,TEAL);center(d,"Moon gravity • tides • axial tilt",360,739,21,MUTED)
 
@@ -216,8 +216,8 @@ def actor_icon(d,kind,x,y,r,c,t):
     if kind in ("planet","sun","star"):
         dot(d,x,y,r,c)
         if kind=="planet":
-            d.arc((x-r,y-r*.5,x+r,y+r*.5),0,360,fill=PAPER,width=5)
-            d.arc((x-r*.5,y-r,x+r*.5,y+r),0,360,fill=PAPER,width=4)
+            d.arc((x-r,y-r*.5,x+r,y+r*.5),0,360,fill=WHITE,width=5)
+            d.arc((x-r*.5,y-r,x+r*.5,y+r),0,360,fill=WHITE,width=4)
         else:
             for i in range(8):
                 a=i*math.tau/8;d.line((x+(r+7)*math.cos(a),y+(r+7)*math.sin(a),x+(r+22)*math.cos(a),y+(r+22)*math.sin(a)),fill=c,width=5)
@@ -246,11 +246,11 @@ def actor_icon(d,kind,x,y,r,c,t):
                 a=i*math.tau/8+t*.2;d.line((x+r*.65*math.cos(a),y+r*.65*math.sin(a),x+r*math.cos(a),y+r*math.sin(a)),fill=c,width=9)
         return
     if kind in ("book","document","map","stone"):
-        d.rounded_rectangle((x-r*.68,y-r*.85,x+r*.68,y+r*.85),radius=13,fill=(41,66,77),outline=c,width=4)
+        d.rounded_rectangle((x-r*.68,y-r*.85,x+r*.68,y+r*.85),radius=13,fill=SAND,outline=c,width=4)
         for i in range(5):d.line((x-r*.43,y-r*.57+i*r*.25,x+r*.43,y-r*.57+i*r*.25),fill=c,width=4)
         if kind=="book":d.line((x,y-r*.80,x,y+r*.80),fill=PAPER,width=3)
         return
-    d.rounded_rectangle((x-r*.72,y-r*.65,x+r*.72,y+r*.65),radius=18,fill=(37,64,76),outline=c,width=5)
+    d.rounded_rectangle((x-r*.72,y-r*.65,x+r*.72,y+r*.65),radius=18,fill=SAND,outline=c,width=5)
     d.line((x-r*.39,y,x+r*.39,y),fill=c,width=6)
 
 def scripted_scene(d,s,t,duration):
@@ -259,7 +259,7 @@ def scripted_scene(d,s,t,duration):
     colors=(TEAL,GOLD,PINK);r=79 if count==2 else 66
     for i,(x,a) in enumerate(zip(centers,actors)):
         appear=smooth((t-i*.42)/.6);yy=455+35*(1-appear)
-        d.ellipse((x-r-15,yy-r-15,x+r+15,yy+r+15),fill=(20,46,59),outline=(48,76,87),width=3)
+        d.ellipse((x-r-15,yy-r-15,x+r+15,yy+r+15),fill=(244,239,230),outline=BORDER,width=3)
         actor_icon(d,a["icon"],x,yy,r*.92,colors[i],t)
         textwrap(d,a["label"],int(x-103),593,206,24,85,fill=PAPER,bold=True)
         if i<count-1:
@@ -287,7 +287,7 @@ def generic_scene(im,d,item,n,t,duration,photos):
     # Causal flow steps move into view and progress across the diagram.
     centers=(130,360,590)
     for i,x in enumerate(centers):
-        active=i<=step or n>=4;dot(d,x,637,22,TEAL if active else (63,88,100));center(d,str(i+1),x,624,21,BG)
+        active=i<=step or n>=4;dot(d,x,637,22,TEAL if active else (174,168,159));center(d,str(i+1),x,624,21,BG)
         if i<2:
             line_arrow(d,(x+27,637),(centers[i+1]-28,637),TEAL if active else MUTED,4)
             xx=x+30+((t*.5+i*.3)%1)*(centers[i+1]-x-60);dot(d,xx,637,5,GOLD)
