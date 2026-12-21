@@ -1,13 +1,9 @@
-name: Astra Universe Publisher
-on:
-  push:
-    paths: ['.github/workflows/publish.yml']
+name: Astra Universe Publisher (stopped)
+on: workflow_dispatch
 permissions: {}
-concurrency:
-  group: astra-publisher-${{ github.repository }}
-  cancel-in-progress: true
 jobs:
   stopped:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Emergency stop active. Publishing disabled."
+      - run: echo "Emergency stop active"
