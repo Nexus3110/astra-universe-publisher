@@ -601,5 +601,168 @@
     "owner_exception": "one-time early Reel; explicitly requested by owner",
     "container_id": "17922821169559498",
     "media_id": "18085684925726901"
+  },
+  "2026-12-21:7": {
+    "status": "reserved",
+    "item": {
+      "topic": "MYSTERIES & HISTORY",
+      "category": "HISTORY",
+      "title": "What was Mohenjo-daro's Great Bath really used for?",
+      "source": "Wikipedia",
+      "link": "https://en.wikipedia.org/wiki/Great_Bath",
+      "what": "The Great Bath is a carefully built rectangular water tank in the ancient Harappan city of Mohenjo-daro. Its size suggests an important shared place, rather than a typical household bath.",
+      "how": "Builders used closely fitted bricks, gypsum mortar and a water-resistant bitumen lining. Steps at opposite ends allowed access, while a sloped floor carried used water to a drain.",
+      "why": "These details reveal intentional water management. Archaeologists have suggested ceremonial bathing, but the exact purpose and rituals cannot be established from the structure alone.",
+      "example": "Imagine filling a pool, walking down its stairs, then draining it through a masonry channel. The tank's design provides physical clues to these activities without identifying the people who used it.",
+      "fact": "The pool was roughly twelve metres long and seven metres wide, with a maximum depth of about 2.4 metres. Archaeological evidence places it in the third millennium BCE.",
+      "beats": [
+        "An ancient pool still raises an unanswered question.",
+        "The brick tank was part of the Harappan city of Mohenjo-daro.",
+        "Its fitted bricks and water-resistant lining helped hold water.",
+        "Two staircases provided access, and a drain emptied the tank.",
+        "Ceremonial bathing is a plausible interpretation, not a certainty.",
+        "Archaeology establishes the design more clearly than its precise purpose."
+      ],
+      "visuals": [
+        {
+          "file": "The Great Bath at Mohenjo-daro. Wellcome L0005461.jpg",
+          "license": "CC BY 4.0",
+          "credit": "Wellcome Library, London",
+          "description": "The Great Bath during early archaeological excavations"
+        },
+        {
+          "file": "Harappan (Indus Valley) Inscribed Seal.jpg",
+          "license": "CC0",
+          "credit": "Gary Todd",
+          "description": "Harappan seal at the National Museum, New Delhi"
+        }
+      ],
+      "story": {
+        "hook": "Why did an ancient city build a large, carefully waterproofed communal pool?",
+        "what": "The Great Bath was a rectangular brick water tank, about twelve metres long and seven metres wide.",
+        "where": "It survives among the Harappan ruins of Mohenjo-daro, in present-day Sindh, Pakistan.",
+        "when": "Archaeological evidence dates the structure to the third millennium BCE.",
+        "how": "Closely fitted bricks and a bitumen lining helped contain water. Stairways led in, and a channel drained it.",
+        "why": "Ceremonial bathing is one plausible interpretation, but the exact activities there are not known.",
+        "takeaway": "The structure reveals sophisticated water management. Its precise social or religious purpose remains uncertain."
+      },
+      "narration_hi": {
+        "hook": "सोचिए, एक प्राचीन शहर में इतना बड़ा जलकुंड आखिर क्यों बनाया गया था?",
+        "what": "ईंटों से बना यह कुंड करीब बारह मीटर लंबा और सात मीटर चौड़ा था।",
+        "where": "इसके अवशेष आज पाकिस्तान के सिंध क्षेत्र में प्राचीन शहर मोहनजोदड़ो में हैं।",
+        "when": "पुरातात्विक प्रमाण इसके निर्माण को ईसा पूर्व तीसरी सहस्राब्दी का बताते हैं।",
+        "how": "ईंटें और पानी रोकने वाली परत थीं। सीढ़ियों और निकासी का रास्ता भी था।",
+        "why": "विद्वान इसे धार्मिक स्नान से जोड़ते हैं, मगर इसका सटीक उपयोग निश्चित नहीं है।",
+        "takeaway": "निर्माण से जल प्रबंधन की समझ दिखती है, लेकिन इसके वास्तविक उद्देश्य पर सवाल बाकी है।"
+      },
+      "flow": [
+        "Water held in tank",
+        "Bath access via steps",
+        "Water exits through drain"
+      ],
+      "diagram": "flow",
+      "motion": [
+        {
+          "kind": "reveal",
+          "actors": [
+            {
+              "label": "Ancient brick complex",
+              "icon": "building"
+            },
+            {
+              "label": "Large water tank",
+              "icon": "water"
+            }
+          ]
+        },
+        {
+          "kind": "compare",
+          "actors": [
+            {
+              "label": "Rectangle brick tank",
+              "icon": "stone"
+            },
+            {
+              "label": "Water inside tank",
+              "icon": "water"
+            }
+          ]
+        },
+        {
+          "kind": "reveal",
+          "actors": [
+            {
+              "label": "Indus region",
+              "icon": "map"
+            },
+            {
+              "label": "Excavated city",
+              "icon": "building"
+            }
+          ]
+        },
+        {
+          "kind": "timeline",
+          "actors": [
+            {
+              "label": "Harappan construction",
+              "icon": "stone"
+            },
+            {
+              "label": "Excavated remains",
+              "icon": "magnifier"
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "actors": [
+            {
+              "label": "Fitted bricks",
+              "icon": "stone"
+            },
+            {
+              "label": "Water retained",
+              "icon": "water"
+            },
+            {
+              "label": "Drain outlet",
+              "icon": "wave"
+            }
+          ]
+        },
+        {
+          "kind": "compare",
+          "actors": [
+            {
+              "label": "Evidence of bathing",
+              "icon": "water"
+            },
+            {
+              "label": "Purpose remains unknown",
+              "icon": "magnifier"
+            }
+          ]
+        },
+        {
+          "kind": "reveal",
+          "actors": [
+            {
+              "label": "Water management",
+              "icon": "water"
+            },
+            {
+              "label": "Archaeological evidence",
+              "icon": "stone"
+            }
+          ]
+        }
+      ],
+      "media_type": "REELS",
+      "id": "b3089f3c213460e21e5671db",
+      "explanation": "The Great Bath is a carefully built rectangular water tank in the ancient Harappan city of Mohenjo-daro. Its size suggests an important shared place, rather than a typical household bath."
+    },
+    "file": "public/2026-12-21-7-b3089f3c213460e21e5671db.mp4",
+    "caption": "What was Mohenjo-daro's Great Bath really used for?\n\nMusic: Horror Suspense — Rafael Krux (CC0, excerpt) https://commons.wikimedia.org/wiki/File:Rafael_Krux_-_Horror_Suspense.ogg\n\nNarration: AI-generated Hindi voice (Kokoro Hindi). Illustrations are conceptual, not to scale.\n\nSource: Wikipedia\nhttps://en.wikipedia.org/wiki/Great_Bath\n\nVisual references (used for research; original animation):\nWellcome Library, London — The Great Bath during early archaeological excavations\nGary Todd — Harappan seal at the National Museum, New Delhi\n\nDiscover more with @astraa.universe.\n#AstraUniverse #History #HistoryFacts #AncientWorld"
   }
 }
