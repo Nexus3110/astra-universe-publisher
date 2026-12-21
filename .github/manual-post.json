@@ -1,7 +1,6 @@
 {
-  "mode": "owner_reel_once",
-  "date": "2026-12-20",
+  "mode": "scheduled_recovery",
+  "date": "2026-12-21",
   "slot": "7",
-  "plan_date": "2026-12-21",
-  "requested_at": "2026-12-20T17:59:20.566Z"
+  "requested_at": "2026-12-21T06:09:37.000Z"
 }
